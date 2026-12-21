@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # 生成 audio.html：剪辑音频挑选工具（分类数据 -> 静态页面）
-import json, pathlib
+import json, pathlib, base64
 
 # 数据结构: 用途 -> 情绪 -> 风格 [名称, 英文搜索词, BPM, 乐器, 适用画面, 剪辑建议]
 DATA = [
@@ -334,6 +334,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 36p
     </ul>
   </div>
 </div>
+
+  <div class="sources" style="text-align:center">
+    <h3>☕ 这个工具帮到你了吗？</h3>
+    <p>全部免费使用。如果帮你省了找歌的时间，欢迎扫码打赏一点小费，支持继续更新分类和方案。</p>
+    <img src="alipay-qr.jpg" alt="支付宝打赏收款码" style="max-width:260px;width:100%;border-radius:12px;display:block;margin:12px auto">
+    <p>打开支付宝扫一扫 · 金额随意，感谢支持 🙏</p>
+  </div>
 <footer>剪辑音频挑选工具 · 共 <span id="total"></span> 个选曲方案 · 收藏保存在本机浏览器</footer>
 <div class="toast" id="toast"></div>
 
@@ -484,6 +491,11 @@ render();
 
 html = html.replace("__USES__", json.dumps(uses, ensure_ascii=False))
 html = html.replace("__ENTRIES__", json.dumps(entries, ensure_ascii=False))
+
+# 内嵌支付宝打赏二维码（base64，避免二进制文件推送限制）
+_qr = pathlib.Path(__file__).with_name("alipay-qr-small.jpg")
+if _qr.exists():
+    html = html.replace('src="alipay-qr.jpg"', 'src="data:image/jpeg;base64,' + base64.b64encode(_qr.read_bytes()).decode() + '"')
 out = pathlib.Path(__file__).with_name("audio.html")
 out.write_text(html, encoding="utf-8")
 print(f"wrote {out} uses={len(uses)} entries={len(entries)} bytes={len(html.encode())}")

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://x2630185219-ran.github.io/huarongchengshizhu/sitemap.xml
