@@ -287,12 +287,23 @@ header a{color:#fff}
 .sources h3{margin-bottom:8px}.sources li{margin:6px 0 6px 18px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 36px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;display:none;z-index:50}
+
+.tip-btn{margin-top:14px;background:#fff;color:#7c3aed;border:none;padding:8px 20px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.tip-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;align-items:center;justify-content:center;padding:20px}
+.tip-modal.open{display:flex}
+.tip-box{background:#fff;color:#1a1d21;border-radius:18px;padding:24px 22px;max-width:340px;width:100%;text-align:center;position:relative}
+.tip-box p{font-size:14px;color:#6b7280}
+.tip-box img{max-width:260px;width:100%;border-radius:12px;margin:14px auto 8px;display:block}
+.tip-close{position:absolute;top:10px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:#9aa3ad}
+.ad-slot{border:1.5px dashed var(--border);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px;margin:14px 0}
 </style>
 </head>
 <body>
 <header>
   <h1>🎵 剪辑音频挑选工具</h1>
   <p>用途 → 情绪 → 风格，一级一级细化，帮你快速找到合适的 BGM · <a href="index.html">返回工具箱</a></p>
+
+  <button class="tip-btn" onclick="openTip()">☕ 打赏作者</button> <button class="tip-btn" onclick="shareSite()">📤 分享给朋友</button>
 </header>
 <div class="wrap">
   <div class="searchbar">
@@ -335,12 +346,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 36p
   </div>
 </div>
 
-  <div class="sources" style="text-align:center">
-    <h3>☕ 这个工具帮到你了吗？</h3>
-    <p>全部免费使用。如果帮你省了找歌的时间，欢迎扫码打赏一点小费，支持继续更新分类和方案。</p>
-    <img src="alipay-qr.jpg" alt="支付宝打赏收款码" style="max-width:260px;width:100%;border-radius:12px;display:block;margin:12px auto">
-    <p>打开支付宝扫一扫 · 金额随意，感谢支持 🙏</p>
-  </div>
+<div class="ad-slot">广告位预留 · 接入广告联盟后在此展示</div>
 <footer>剪辑音频挑选工具 · 共 <span id="total"></span> 个选曲方案 · 收藏保存在本机浏览器</footer>
 <div class="toast" id="toast"></div>
 
@@ -484,6 +490,29 @@ function clearAll(){sel={use:'',mood:'',style:''};favOnly=false;$('q').value='';
 $('q').addEventListener('input',render);
 $('total').textContent=ENTRIES.length;
 render();
+</script>
+
+<div class="tip-modal" id="tip-modal" onclick="if(event.target===this)closeTip()">
+  <div class="tip-box">
+    <button class="tip-close" onclick="closeTip()" aria-label="关闭">×</button>
+    <h3>☕ 请作者喝杯咖啡</h3>
+    <p>工具全部免费使用，觉得好用欢迎打赏支持继续更新</p>
+    <img src="alipay-qr.jpg" alt="支付宝打赏收款码">
+    <p>打开支付宝扫一扫 · 金额随意，感谢支持 🙏</p>
+  </div>
+</div>
+<script>
+function openTip(){document.getElementById('tip-modal').classList.add('open');}
+function closeTip(){document.getElementById('tip-modal').classList.remove('open');}
+</script>
+
+<script>
+function shareSite(){
+  var data={title:'剪辑音频挑选工具',text:'宣传片/婚礼/快剪 BGM 一级一级细化挑选，120个选曲方案直达免费曲库',url:location.href};
+  if(navigator.share){navigator.share(data).catch(function(){});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){toast('链接已复制，发给朋友吧');});}
+  else{prompt('复制链接分享给朋友：',data.url);}
+}
 </script>
 </body>
 </html>
