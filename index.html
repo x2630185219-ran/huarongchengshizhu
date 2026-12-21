@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实用工具箱 - 工资个税、房贷、BMI、电费计算器</title>
+<meta name="description" content="免费在线实用工具箱：工资个税计算器、房贷计算器（等额本息/等额本金）、BMI计算器、电费计算器、日期天数计算、单位换算。无需注册，打开即用。">
+<meta name="keywords" content="工资计算器,个税计算器,房贷计算器,BMI计算器,电费计算器,在线工具">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --text:#1a1d21; --muted:#6b7280;
+    --accent:#2563eb; --accent-dark:#1d4ed8; --border:#e5e7eb;
+    --result-bg:#eff6ff; --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#111418; --card:#1b1f24; --text:#e8eaed; --muted:#9aa3ad;
+      --border:#2c3238; --result-bg:#16283f; }
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6;}
+  header{background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff;
+    padding:40px 20px 32px; text-align:center;}
+  header h1{font-size:28px; margin-bottom:8px;}
+  header p{opacity:.9; font-size:15px;}
+  nav{position:sticky; top:0; background:var(--card); border-bottom:1px solid var(--border);
+    display:flex; gap:4px; overflow-x:auto; padding:8px 12px; z-index:10;
+    -webkit-overflow-scrolling:touch;}
+  nav a{color:var(--text); text-decoration:none; font-size:14px; padding:6px 12px;
+    border-radius:999px; white-space:nowrap;}
+  nav a:hover{background:var(--result-bg); color:var(--accent);}
+  main{max-width:860px; margin:0 auto; padding:20px 16px 40px;
+    display:grid; grid-template-columns:1fr; gap:20px;}
+  @media(min-width:720px){ main{grid-template-columns:1fr 1fr;} .wide{grid-column:1/-1;} }
+  section{background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px; scroll-margin-top:64px;}
+  section h2{font-size:19px; margin-bottom:4px;}
+  section .desc{color:var(--muted); font-size:13px; margin-bottom:16px;}
+  label{display:block; font-size:14px; margin:12px 0 4px;}
+  input,select{width:100%; padding:10px 12px; font-size:16px; color:var(--text);
+    background:var(--bg); border:1px solid var(--border); border-radius:10px; outline:none;}
+  input:focus,select:focus{border-color:var(--accent);}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  button{width:100%; margin-top:18px; padding:12px; font-size:16px; font-weight:600;
+    color:#fff; background:var(--accent); border:none; border-radius:10px; cursor:pointer;}
+  button:hover{background:var(--accent-dark);}
+  .result{display:none; margin-top:16px; background:var(--result-bg);
+    border-radius:10px; padding:14px 16px; font-size:15px;}
+  .result .big{font-size:24px; font-weight:700; color:var(--accent);}
+  .result table{width:100%; border-collapse:collapse; margin-top:8px; font-size:14px;}
+  .result td{padding:4px 0;}
+  .result td:last-child{text-align:right; font-variant-numeric:tabular-nums;}
+  .note{color:var(--muted); font-size:12px; margin-top:10px;}
+  footer{text-align:center; color:var(--muted); font-size:13px; padding:24px 16px 40px;}
+  /* 广告位预留：接入广告联盟后把代码放在 .ad-slot 里 */
+  .ad-slot{display:none;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧰 实用工具箱</h1>
+  <p>工资个税 · 房贷 · BMI · 电费 · 日期 · 单位换算，免费打开即用</p>
+</header>
+<nav>
+  <a href="#salary">工资个税</a>
+  <a href="#loan">房贷计算</a>
+  <a href="#bmi">BMI</a>
+  <a href="#electric">电费</a>
+  <a href="#date">日期天数</a>
+  <a href="#unit">单位换算</a>
+</nav>
+<main>
+
+  <section id="salary">
+    <h2>💰 工资个税计算器</h2>
+    <p class="desc">按现行综合所得月度预扣率估算到手工资（起征点 5000 元/月）。</p>
+    <label>税前月薪（元）</label>
+    <input id="sal-gross" type="number" inputmode="decimal" placeholder="例如 10000">
+    <div class="row">
+      <div>
+        <label>五险一金个人部分（元）</label>
+        <input id="sal-insurance" type="number" inputmode="decimal" placeholder="例如 1500">
+      </div>
+      <div>
+        <label>专项附加扣除（元）</label>
+        <input id="sal-deduction" type="number" inputmode="decimal" placeholder="例如 1000">
+      </div>
+    </div>
+    <button onclick="calcSalary()">计算到手工资</button>
+    <div class="result" id="sal-result"></div>
+    <p class="note">注：为单月估算，实际预扣按累计预扣法，年度汇算时多退少补。</p>
+  </section>
+
+  <section id="loan">
+    <h2>🏠 房贷计算器</h2>
+    <p class="desc">等额本息与等额本金两种方式对比。</p>
+    <div class="row">
+      <div>
+        <label>贷款金额（万元）</label>
+        <input id="loan-amount" type="number" inputmode="decimal" placeholder="例如 80">
+      </div>
+      <div>
+        <label>贷款年限</label>
+        <input id="loan-years" type="number" inputmode="numeric" placeholder="例如 30">
+      </div>
+    </div>
+    <label>年利率（%）</label>
+    <input id="loan-rate" type="number" inputmode="decimal" step="0.01" placeholder="例如 3.1">
+    <button onclick="calcLoan()">计算月供</button>
+    <div class="result" id="loan-result"></div>
+  </section>
+
+  <section id="bmi">
+    <h2>⚖️ BMI 计算器</h2>
+    <p class="desc">身体质量指数，判断体重是否在健康范围。</p>
+    <div class="row">
+      <div>
+        <label>身高（cm）</label>
+        <input id="bmi-height" type="number" inputmode="decimal" placeholder="例如 172">
+      </div>
+      <div>
+        <label>体重（kg）</label>
+        <input id="bmi-weight" type="number" inputmode="decimal" placeholder="例如 68">
+      </div>
+    </div>
+    <button onclick="calcBMI()">计算 BMI</button>
+    <div class="result" id="bmi-result"></div>
+    <p class="note">中国成人标准：&lt;18.5 偏瘦，18.5–23.9 正常，24–27.9 超重，≥28 肥胖。</p>
+  </section>
+
+  <section id="electric">
+    <h2>🔌 电费计算器</h2>
+    <p class="desc">按用电量和电价估算电费，也可算单个电器耗电。</p>
+    <div class="row">
+      <div>
+        <label>用电量（度）</label>
+        <input id="ele-kwh" type="number" inputmode="decimal" placeholder="例如 300">
+      </div>
+      <div>
+        <label>电价（元/度）</label>
+        <input id="ele-price" type="number" inputmode="decimal" step="0.01" placeholder="例如 0.56">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>电器功率（瓦，可选）</label>
+        <input id="ele-watt" type="number" inputmode="decimal" placeholder="例如 1500">
+      </div>
+      <div>
+        <label>每天使用（小时，可选）</label>
+        <input id="ele-hours" type="number" inputmode="decimal" placeholder="例如 8">
+      </div>
+    </div>
+    <button onclick="calcElectric()">计算电费</button>
+    <div class="result" id="ele-result"></div>
+  </section>
+
+  <section id="date">
+    <h2>📅 日期天数计算</h2>
+    <p class="desc">计算两个日期之间相隔多少天。</p>
+    <div class="row">
+      <div>
+        <label>开始日期</label>
+        <input id="date-start" type="date">
+      </div>
+      <div>
+        <label>结束日期</label>
+        <input id="date-end" type="date">
+      </div>
+    </div>
+    <button onclick="calcDate()">计算天数</button>
+    <div class="result" id="date-result"></div>
+  </section>
+
+  <section id="unit">
+    <h2>📏 单位换算</h2>
+    <p class="desc">长度、重量、面积常用单位互转。</p>
+    <label>数值</label>
+    <input id="unit-value" type="number" inputmode="decimal" placeholder="例如 1">
+    <div class="row">
+      <div>
+        <label>从</label>
+        <select id="unit-from"></select>
+      </div>
+      <div>
+        <label>到</label>
+        <select id="unit-to"></select>
+      </div>
+    </div>
+    <button onclick="calcUnit()">换算</button>
+    <div class="result" id="unit-result"></div>
+  </section>
+
+  <div class="ad-slot wide" id="ad-slot"></div>
+</main>
+<footer>
+  实用工具箱 · 所有计算均在浏览器本地完成，不收集任何数据<br>
+  计算结果仅供参考，不构成财务或医疗建议
+</footer>
+
+<script>
+function fmt(n){ return n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function num(id){ var v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
+function show(id,html){ var el=document.getElementById(id); el.innerHTML=html; el.style.display='block'; }
+
+/* 工资个税：综合所得月度税率表 */
+function calcSalary(){
+  var gross=num('sal-gross'), ins=num('sal-insurance'), ded=num('sal-deduction');
+  if(gross<=0){ show('sal-result','请先填写税前月薪。'); return; }
+  var taxable=Math.max(0, gross-ins-ded-5000);
+  var brackets=[[3000,0.03,0],[12000,0.10,210],[25000,0.20,1410],
+    [35000,0.25,2660],[55000,0.30,4410],[80000,0.35,7160],[Infinity,0.45,15160]];
+  var tax=0, rate=0;
+  for(var i=0;i<brackets.length;i++){
+    if(taxable<=brackets[i][0]){ rate=brackets[i][1]; tax=taxable*rate-brackets[i][2]; break; }
+  }
+  tax=Math.max(0,tax);
+  var net=gross-ins-tax;
+  show('sal-result',
+    '到手工资约 <span class="big">¥'+fmt(net)+'</span>'+
+    '<table>'+
+    '<tr><td>税前月薪</td><td>¥'+fmt(gross)+'</td></tr>'+
+    '<tr><td>五险一金（个人）</td><td>- ¥'+fmt(ins)+'</td></tr>'+
+    '<tr><td>应纳税所得额</td><td>¥'+fmt(taxable)+'</td></tr>'+
+    '<tr><td>适用税率</td><td>'+(rate*100)+'%</td></tr>'+
+    '<tr><td>预估个税</td><td>- ¥'+fmt(tax)+'</td></tr>'+
+    '</table>');
+}
+
+/* 房贷：等额本息 vs 等额本金 */
+function calcLoan(){
+  var principal=num('loan-amount')*10000, years=num('loan-years'), rate=num('loan-rate')/100;
+  if(principal<=0||years<=0){ show('loan-result','请填写贷款金额和年限。'); return; }
+  var months=Math.round(years*12), mr=rate/12;
+  var monthlyPI = mr===0 ? principal/months
+    : principal*mr*Math.pow(1+mr,months)/(Math.pow(1+mr,months)-1);
+  var totalPI=monthlyPI*months, interestPI=totalPI-principal;
+  var firstEP=principal/months+principal*mr;
+  var lastEP=principal/months+(principal/months)*mr;
+  var interestEP=(months+1)*principal*mr/2;
+  show('loan-result',
+    '等额本息月供 <span class="big">¥'+fmt(monthlyPI)+'</span>'+
+    '<table>'+
+    '<tr><td>等额本息总利息</td><td>¥'+fmt(interestPI)+'</td></tr>'+
+    '<tr><td>等额本息还款总额</td><td>¥'+fmt(totalPI)+'</td></tr>'+
+    '<tr><td>等额本金首月月供</td><td>¥'+fmt(firstEP)+'</td></tr>'+
+    '<tr><td>等额本金末月月供</td><td>¥'+fmt(lastEP)+'</td></tr>'+
+    '<tr><td>等额本金总利息</td><td>¥'+fmt(interestEP)+'</td></tr>'+
+    '<tr><td>等额本金比本息省利息</td><td>¥'+fmt(interestPI-interestEP)+'</td></tr>'+
+    '</table>');
+}
+
+/* BMI */
+function calcBMI(){
+  var h=num('bmi-height')/100, w=num('bmi-weight');
+  if(h<=0||w<=0){ show('bmi-result','请填写身高和体重。'); return; }
+  var bmi=w/(h*h), label;
+  if(bmi<18.5) label='偏瘦，建议适当增重';
+  else if(bmi<24) label='正常，继续保持 👍';
+  else if(bmi<28) label='超重，建议控制饮食、增加运动';
+  else label='肥胖，建议咨询医生制定减重计划';
+  var low=18.5*h*h, high=23.9*h*h;
+  show('bmi-result',
+    '你的 BMI 是 <span class="big">'+bmi.toFixed(1)+'</span>（'+label+'）'+
+    '<table><tr><td>健康体重范围</td><td>'+low.toFixed(1)+' – '+high.toFixed(1)+' kg</td></tr></table>');
+}
+
+/* 电费 */
+function calcElectric(){
+  var kwh=num('ele-kwh'), price=num('ele-price'), watt=num('ele-watt'), hours=num('ele-hours');
+  var html='';
+  if(kwh>0&&price>0){
+    html+='电费约 <span class="big">¥'+fmt(kwh*price)+'</span>';
+  }
+  if(watt>0&&hours>0){
+    var day=watt/1000*hours, month=day*30;
+    html+='<table>'+
+      '<tr><td>该电器每天耗电</td><td>'+day.toFixed(2)+' 度</td></tr>'+
+      '<tr><td>每月耗电（30天）</td><td>'+month.toFixed(1)+' 度</td></tr>'+
+      (price>0?'<tr><td>每月电费</td><td>¥'+fmt(month*price)+'</td></tr>':'')+
+      '</table>';
+  }
+  if(!html) html='请填写用电量和电价，或电器功率和每天使用时长。';
+  show('ele-result',html);
+}
+
+/* 日期天数 */
+function calcDate(){
+  var s=document.getElementById('date-start').value;
+  var e=document.getElementById('date-end').value;
+  if(!s||!e){ show('date-result','请选择开始和结束日期。'); return; }
+  var days=Math.round((new Date(e)-new Date(s))/86400000);
+  var weeks=Math.floor(Math.abs(days)/7), rest=Math.abs(days)%7;
+  show('date-result',
+    '相隔 <span class="big">'+Math.abs(days)+' 天</span>'+
+    '<table><tr><td>约合</td><td>'+weeks+' 周'+(rest?'零 '+rest+' 天':'')+'</td></tr>'+
+    '<tr><td>含首尾共</td><td>'+(Math.abs(days)+1)+' 天</td></tr></table>');
+}
+
+/* 单位换算 */
+var UNITS={
+  '米':1,'千米':1000,'厘米':0.01,'毫米':0.001,'英里':1609.344,'英尺':0.3048,'英寸':0.0254,'里':500,
+  '千克':1000,'克':1,'斤':500,'吨':1000000,'磅':453.592,'盎司':28.3495,
+  '平方米':1,'亩':666.667,'公顷':10000,'平方千米':1000000,'平方英尺':0.092903
+};
+var GROUPS=[['米','千米','厘米','毫米','英里','英尺','英寸','里'],
+            ['千克','克','斤','吨','磅','盎司'],
+            ['平方米','亩','公顷','平方千米','平方英尺']];
+function groupOf(u){ for(var i=0;i<GROUPS.length;i++) if(GROUPS[i].indexOf(u)>=0) return i; return -1; }
+(function initUnits(){
+  var names=Object.keys(UNITS);
+  ['unit-from','unit-to'].forEach(function(id){
+    var sel=document.getElementById(id);
+    names.forEach(function(n){
+      var o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o);
+    });
+  });
+  document.getElementById('unit-from').value='千米';
+  document.getElementById('unit-to').value='米';
+})();
+function calcUnit(){
+  var v=num('unit-value');
+  var from=document.getElementById('unit-from').value;
+  var to=document.getElementById('unit-to').value;
+  if(groupOf(from)!==groupOf(to)){
+    show('unit-result','这两个单位不是同一类，没法换算（比如长度不能换成重量）。'); return;
+  }
+  var result=v*UNITS[from]/UNITS[to];
+  show('unit-result',
+    v+' '+from+' = <span class="big">'+(Math.abs(result)>=0.01?fmt(result):result.toPrecision(4))+'</span> '+to);
+}
+</script>
+</body>
+</html>
