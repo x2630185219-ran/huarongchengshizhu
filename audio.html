@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>剪辑音频挑选工具 - 按用途/情绪/风格找 BGM</title>
+<meta name="description" content="视频剪辑音频挑选工具：宣传片、婚礼、快剪、企业、旅行、美食等用途，震撼、温柔、热血等情绪，一级一级细化筛选，附英文搜索词直达免费可商用曲库。">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1a1d21;--muted:#6b7280;--accent:#7c3aed;--accent2:#2563eb;--border:#e5e7eb;--soft:#f1eafd;--radius:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f24;--text:#e8eaed;--muted:#9aa3ad;--border:#2c3238;--soft:#2a2140}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+header{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;padding:36px 20px 28px;text-align:center}
+header h1{font-size:27px;margin-bottom:8px}header p{opacity:.92;font-size:15px}
+header a{color:#fff}
+.wrap{max-width:980px;margin:0 auto;padding:18px 14px 44px}
+.searchbar{display:flex;gap:8px;margin-bottom:14px}
+.searchbar input{flex:1;padding:13px 16px;font-size:16px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);outline:none}
+.searchbar input:focus{border-color:var(--accent)}
+.searchbar button{padding:0 18px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer}
+.level{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.level h3{font-size:15px;margin-bottom:10px}.level h3 span{color:var(--muted);font-weight:400;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--text);font-size:14px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chip small{opacity:.75}
+.crumb{font-size:14px;color:var(--muted);margin:4px 2px 14px}
+.crumb b{color:var(--accent)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.toolbar .count{color:var(--muted);font-size:14px}
+.toolbar button{padding:8px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.card .path{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.02em}
+.card h4{font-size:18px;margin:4px 0 8px}
+.meta{font-size:13px;color:var(--muted);display:grid;gap:2px;margin-bottom:10px}
+.kw{background:var(--soft);border-radius:10px;padding:9px 12px;font-size:13px;word-break:break-word;margin-bottom:12px}
+.kw code{font-family:ui-monospace,Menlo,monospace}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions a,.actions button{flex:1;text-align:center;padding:10px 8px;border-radius:10px;font-size:14px;text-decoration:none;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--text);min-width:96px}
+.actions a.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.actions a.alt{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.empty{text-align:center;color:var(--muted);padding:44px 0}
+.sources{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:20px;font-size:14px}
+.sources h3{margin-bottom:8px}.sources li{margin:6px 0 6px 18px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 36px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;display:none;z-index:50}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎵 剪辑音频挑选工具</h1>
+  <p>用途 → 情绪 → 风格，一级一级细化，帮你快速找到合适的 BGM · <a href="index.html">返回工具箱</a></p>
+</header>
+<div class="wrap">
+  <div class="searchbar">
+    <input id="q" type="search" placeholder="搜索：婚礼 温柔 钢琴 / 宣传片 震撼 / wedding piano…">
+    <button onclick="clearAll()">重置</button>
+  </div>
+
+  <div class="level">
+    <h3>第一级 · 用途 <span>你的视频是什么类型？</span></h3>
+    <div class="chips" id="use-chips"></div>
+  </div>
+  <div class="level" id="mood-level" style="display:none">
+    <h3>第二级 · 情绪 <span>想要什么感觉？</span></h3>
+    <div class="chips" id="mood-chips"></div>
+  </div>
+  <div class="level" id="style-level" style="display:none">
+    <h3>第三级 · 风格细化 <span>乐器 / 节奏 / 场景</span></h3>
+    <div class="chips" id="style-chips"></div>
+  </div>
+
+  <div class="crumb" id="crumb"></div>
+  <div class="toolbar">
+    <span class="count" id="count"></span>
+    <span>
+      <button onclick="toggleFav()" id="fav-btn">☆ 只看收藏</button>
+      <button onclick="randomPick()">🎲 随机来一首灵感</button>
+    </span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">没有匹配的音频方案，试试减少筛选条件或换个关键词。</div>
+
+  <div class="sources">
+    <h3>免费曲库说明</h3>
+    <ul>
+      <li><b>Pixabay Music</b>：免费可商用、无需署名，本工具的「去曲库找歌」直达对应搜索结果，试听后下载 MP3 即可。</li>
+      <li><b>Mixkit / Uppbeat</b>：同样有免费可商用曲目，Uppbeat 免费版每月有下载数量限制。</li>
+      <li>下载前请再确认曲目页的授权说明；标有 Content ID 的曲目用于变现视频时要格外留意。</li>
+      <li>本工具提供的是选曲方案与搜索词，不直接托管音乐文件，避免版权问题。</li>
+    </ul>
+  </div>
+</div>
+<footer>剪辑音频挑选工具 · 共 <span id="total"></span> 个选曲方案 · 收藏保存在本机浏览器</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+var USES = [{"name": "宣传片", "icon": "🎬", "desc": "城市、企业、品牌形象片", "moods": ["震撼", "大气", "科技感", "温情", "热血"]}, {"name": "婚礼", "icon": "💍", "desc": "婚礼跟拍、婚纱照、求婚视频", "moods": ["温柔", "浪漫", "欢快", "庄重", "复古"]}, {"name": "快剪/Vlog", "icon": "⚡", "desc": "短视频快剪、日常 Vlog、探店打卡", "moods": ["卡点燃", "欢快", "清新", "旅行感"]}, {"name": "企业/产品", "icon": "🏢", "desc": "产品广告、企业介绍、发布会", "moods": ["高级感", "轻快商务", "信任稳重"]}, {"name": "旅行/风光", "icon": "🌍", "desc": "航拍风光、旅行大片、纪录片", "moods": ["壮阔", "治愈", "自由"]}, {"name": "美食", "icon": "🍜", "desc": "探店、烹饪、美食纪录片", "moods": ["烟火气", "高级餐厅", "欢快探店"]}, {"name": "运动/健身", "icon": "🏃", "desc": "健身、赛事、极限运动", "moods": ["热血", "极限", "节奏训练"]}, {"name": "情感/剧情", "icon": "🎭", "desc": "微电影、情感短片、故事叙事", "moods": ["伤感", "温暖回忆", "紧张悬疑", "希望"]}, {"name": "儿童/家庭", "icon": "🧸", "desc": "亲子、儿童活动、家庭记录", "moods": ["可爱", "温馨"]}, {"name": "节日/活动", "icon": "🎉", "desc": "年会、颁奖、节日庆典", "moods": ["喜庆中国风", "颁奖年会", "生日派对"]}, {"name": "纪录片/知识", "icon": "📚", "desc": "纪录片、科普、课程讲解", "moods": ["沉稳旁白", "好奇探索"]}, {"name": "游戏/动漫", "icon": "🎮", "desc": "游戏视频、动漫剪辑、二次元", "moods": ["热血战斗", "清新二次元", "紧张氛围"]}];
+var ENTRIES = [{"use": "宣传片", "icon": "🎬", "mood": "震撼", "name": "史诗管弦开场", "en": "epic cinematic orchestra trailer", "bpm": "90-120", "inst": "管弦乐+太鼓", "scene": "航拍全景、城市天际线开场", "tip": "在片名/logo 出现处对齐重音卡点"}, {"use": "宣传片", "icon": "🎬", "mood": "震撼", "name": "工业鼓点推进", "en": "industrial drums powerful corporate", "bpm": "110-130", "inst": "重鼓+合成器低音", "scene": "工厂、生产线、工程机械", "tip": "鼓点与机器动作、转场同步剪辑"}, {"use": "宣传片", "icon": "🎬", "mood": "震撼", "name": "合唱升华结尾", "en": "epic choir uplifting cinematic", "bpm": "80-100", "inst": "合唱+弦乐", "scene": "结尾升华、口号落版", "tip": "合唱进入点放在情绪最高潮画面"}, {"use": "宣传片", "icon": "🎬", "mood": "大气", "name": "航拍钢琴弦乐", "en": "cinematic piano strings inspiring", "bpm": "70-90", "inst": "钢琴+弦乐", "scene": "山川湖海、城市航拍", "tip": "长镜头配渐强段落，避免频繁切歌"}, {"use": "宣传片", "icon": "🎬", "mood": "大气", "name": "企业形象稳重", "en": "corporate inspiring piano business", "bpm": "90-110", "inst": "钢琴+轻打击乐", "scene": "办公楼、团队工作、会议", "tip": "旁白段落把音量压到人声的 20%"}, {"use": "宣传片", "icon": "🎬", "mood": "大气", "name": "品牌故事叙事", "en": "emotional storytelling piano documentary", "bpm": "60-80", "inst": "钢琴+大提琴", "scene": "人物访谈、品牌历程", "tip": "访谈原声处用音频闪避自动降音量"}, {"use": "宣传片", "icon": "🎬", "mood": "科技感", "name": "未来电子脉冲", "en": "futuristic technology electronic pulse", "bpm": "110-128", "inst": "合成器+电子鼓", "scene": "芯片、数据、智能设备", "tip": "数据流动画与节拍同步"}, {"use": "宣传片", "icon": "🎬", "mood": "科技感", "name": "极简高级科技", "en": "minimal tech corporate ambient", "bpm": "90-110", "inst": "氛围垫音+拨弦", "scene": "产品特写、发布会", "tip": "留白多，适合配字幕信息"}, {"use": "宣传片", "icon": "🎬", "mood": "科技感", "name": "AI 智能感", "en": "artificial intelligence digital ambient", "bpm": "80-100", "inst": "电子氛围+钢琴点缀", "scene": "AI、机器人、软件界面", "tip": "界面动效出现时加轻微音效层"}, {"use": "宣传片", "icon": "🎬", "mood": "温情", "name": "温暖家庭叙事", "en": "warm emotional family piano", "bpm": "60-80", "inst": "钢琴+吉他", "scene": "家庭、社区、公益画面", "tip": "结尾用淡出，不要戛然而止"}, {"use": "宣传片", "icon": "🎬", "mood": "温情", "name": "希望与梦想", "en": "hopeful inspiring acoustic", "bpm": "80-100", "inst": "木吉他+弦乐", "scene": "创业、成长、奋斗故事", "tip": "副歌段落配人物笑脸特写"}, {"use": "宣传片", "icon": "🎬", "mood": "温情", "name": "岁月回忆", "en": "nostalgic memories piano strings", "bpm": "60-75", "inst": "钢琴+小提琴", "scene": "老照片、历史回顾", "tip": "可叠加轻微黑胶底噪增加年代感"}, {"use": "宣传片", "icon": "🎬", "mood": "热血", "name": "奋斗冲刺", "en": "motivational rock energetic", "bpm": "130-150", "inst": "电吉他+架子鼓", "scene": "团队冲刺、比赛、攻坚", "tip": "快切镜头踩鼓点，2-4 拍一切"}, {"use": "宣传片", "icon": "🎬", "mood": "热血", "name": "胜利凯旋", "en": "triumphant victory orchestra", "bpm": "100-120", "inst": "铜管+管弦", "scene": "颁奖、夺冠、项目交付", "tip": "凯旋段落留给最后一个镜头"}, {"use": "宣传片", "icon": "🎬", "mood": "热血", "name": "青春无畏", "en": "youth energetic pop rock", "bpm": "120-140", "inst": "流行摇滚", "scene": "校园、青年活动", "tip": "适合加口号字幕卡点"}, {"use": "婚礼", "icon": "💍", "mood": "温柔", "name": "钢琴独奏誓言", "en": "romantic wedding piano solo", "bpm": "60-75", "inst": "钢琴独奏", "scene": "誓言、交换戒指、特写", "tip": "誓言原声时音乐只做底，音量 -18dB 左右"}, {"use": "婚礼", "icon": "💍", "mood": "温柔", "name": "弦乐四重奏", "en": "wedding string quartet romantic", "bpm": "65-80", "inst": "小提琴+大提琴", "scene": "仪式入场、教堂婚礼", "tip": "入场步伐与乐句呼吸对齐"}, {"use": "婚礼", "icon": "💍", "mood": "温柔", "name": "吉他弹唱感", "en": "acoustic guitar love song instrumental", "bpm": "75-90", "inst": "木吉他", "scene": "草坪婚礼、日常甜蜜片段", "tip": "适合混剪生活片段"}, {"use": "婚礼", "icon": "💍", "mood": "浪漫", "name": "梦幻氛围", "en": "dreamy romantic ambient piano", "bpm": "60-80", "inst": "钢琴+氛围垫音", "scene": "婚纱照慢动作、夕阳镜头", "tip": "慢动作配长音，画面更梦幻"}, {"use": "婚礼", "icon": "💍", "mood": "浪漫", "name": "法式浪漫", "en": "french romantic accordion cafe", "bpm": "80-100", "inst": "手风琴+吉他", "scene": "法式街景、咖啡馆约会", "tip": "适合复古滤镜画面"}, {"use": "婚礼", "icon": "💍", "mood": "浪漫", "name": "星空告白", "en": "romantic night piano stars", "bpm": "55-70", "inst": "钢琴+合成器星光感", "scene": "夜景、求婚、告白", "tip": "告白关键句前留 1 秒静默更动人"}, {"use": "婚礼", "icon": "💍", "mood": "欢快", "name": "接亲热闹", "en": "happy wedding celebration upbeat", "bpm": "110-130", "inst": "尤克里里+拍手", "scene": "接亲游戏、堵门环节", "tip": "笑声处可短暂压低音乐"}, {"use": "婚礼", "icon": "💍", "mood": "欢快", "name": "派对舞曲", "en": "wedding party dance pop", "bpm": "120-128", "inst": "流行舞曲", "scene": "晚宴派对、after party", "tip": "踩点切镜，保留现场欢呼声"}, {"use": "婚礼", "icon": "💍", "mood": "欢快", "name": "甜蜜日常", "en": "sweet ukulele happy love", "bpm": "95-115", "inst": "尤克里里+口哨", "scene": "情侣日常、旅行片段", "tip": "适合竖屏短视频混剪"}, {"use": "婚礼", "icon": "💍", "mood": "庄重", "name": "教堂管风琴", "en": "church organ wedding ceremony", "bpm": "60-75", "inst": "管风琴", "scene": "教堂仪式、宣誓", "tip": "只用于仪式段落，勿全程铺满"}, {"use": "婚礼", "icon": "💍", "mood": "庄重", "name": "古典进行曲", "en": "classical wedding march orchestra", "bpm": "70-85", "inst": "管弦乐", "scene": "新娘入场", "tip": "入场门打开瞬间对齐乐句开始"}, {"use": "婚礼", "icon": "💍", "mood": "庄重", "name": "中式喜庆", "en": "chinese wedding traditional festive", "bpm": "90-110", "inst": "唢呐+民族打击乐", "scene": "中式婚礼、拜堂", "tip": "唢呐段落音量注意别盖过人声"}, {"use": "婚礼", "icon": "💍", "mood": "复古", "name": "爵士老歌感", "en": "vintage jazz romantic wedding", "bpm": "80-100", "inst": "爵士钢琴+萨克斯", "scene": "复古婚纱、老上海风", "tip": "配胶片颗粒滤镜效果翻倍"}, {"use": "婚礼", "icon": "💍", "mood": "复古", "name": "黑胶慢摇", "en": "lofi vinyl romantic slow", "bpm": "65-80", "inst": "Lo-fi+黑胶底噪", "scene": "日常记录、胶片感混剪", "tip": "适合 15-30 秒短片"}, {"use": "婚礼", "icon": "💍", "mood": "复古", "name": "民谣清新", "en": "folk acoustic wedding fresh", "bpm": "85-105", "inst": "民谣吉他+口琴", "scene": "森系婚礼、户外仪式", "tip": "自然环境音可与音乐叠加"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "卡点燃", "name": "电子卡点", "en": "phonk drift energetic beat", "bpm": "130-150", "inst": "Phonk+重低音", "scene": "汽车、潮流穿搭、街头", "tip": "每个重音切一个镜头"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "卡点燃", "name": "鼓点快剪", "en": "fast drums beat sync editing", "bpm": "128-140", "inst": "电子鼓+合成器", "scene": "旅行快剪、城市打卡", "tip": "提前在波形上标记节拍点"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "卡点燃", "name": "摇滚冲刺", "en": "energetic rock fast cut", "bpm": "140-160", "inst": "摇滚乐队", "scene": "运动、挑战、极限画面", "tip": "结尾留一个定格镜头收尾"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "欢快", "name": "阳光日常", "en": "happy upbeat ukulele vlog", "bpm": "100-120", "inst": "尤克里里+拍手", "scene": "日常 Vlog、探店", "tip": "口播段落自动闪避降音量"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "欢快", "name": "流行轻快", "en": "cheerful pop instrumental vlog", "bpm": "110-125", "inst": "流行电子", "scene": "购物、开箱、生活记录", "tip": "开箱瞬间对齐副歌进入点"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "欢快", "name": "搞怪可爱", "en": "funny cute quirky music", "bpm": "110-130", "inst": "拨弦+木琴", "scene": "宠物、搞笑日常", "tip": "笑点处可加停顿音效"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "清新", "name": "夏日微风", "en": "summer fresh acoustic breeze", "bpm": "90-110", "inst": "木吉他+口哨", "scene": "海边、夏日出行", "tip": "海浪环境音叠加更沉浸"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "清新", "name": "咖啡馆日常", "en": "cafe jazz chill vlog", "bpm": "80-95", "inst": "爵士钢琴", "scene": "咖啡馆、书店、慢生活", "tip": "适合长镜头不切碎"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "清新", "name": "Lo-fi 放松", "en": "lofi chill beats study vlog", "bpm": "70-85", "inst": "Lo-fi 鼓点+钢琴", "scene": "学习、居家、夜晚日常", "tip": "循环段落注意无缝衔接"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "旅行感", "name": "公路旅行", "en": "road trip indie folk travel", "bpm": "100-120", "inst": "独立民谣", "scene": "自驾、公路、沿途风景", "tip": "车窗镜头配副歌最有感觉"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "旅行感", "name": "异域探索", "en": "world music travel adventure", "bpm": "95-115", "inst": "民族乐器+打击乐", "scene": "异国街头、集市", "tip": "保留当地环境声做层次"}, {"use": "快剪/Vlog", "icon": "⚡", "mood": "旅行感", "name": "山野自由", "en": "free spirit acoustic mountains", "bpm": "85-105", "inst": "吉他+口琴", "scene": "登山、露营、徒步", "tip": "登顶镜头配音乐渐强"}, {"use": "企业/产品", "icon": "🏢", "mood": "高级感", "name": "奢侈品极简", "en": "luxury minimal elegant piano", "bpm": "60-80", "inst": "钢琴+弦乐拨奏", "scene": "珠宝、腕表、高端产品", "tip": "镜头越慢音乐越显贵"}, {"use": "企业/产品", "icon": "🏢", "mood": "高级感", "name": "时尚走秀", "en": "fashion runway electronic chic", "bpm": "120-128", "inst": "电子+贝斯", "scene": "服装、美妆、时尚大片", "tip": "步点与鼓点对齐"}, {"use": "企业/产品", "icon": "🏢", "mood": "高级感", "name": "建筑空间", "en": "architecture ambient minimal", "bpm": "70-90", "inst": "氛围电子", "scene": "地产、酒店、空间展示", "tip": "长镜头推拉配长音"}, {"use": "企业/产品", "icon": "🏢", "mood": "轻快商务", "name": "商务励志", "en": "corporate upbeat business success", "bpm": "110-125", "inst": "钢琴+电子鼓", "scene": "企业介绍、团队展示", "tip": "数据字幕出现时音乐别太满"}, {"use": "企业/产品", "icon": "🏢", "mood": "轻快商务", "name": "产品开箱", "en": "product unboxing plucky happy", "bpm": "105-125", "inst": "拨弦+轻打击", "scene": "开箱、测评、种草", "tip": "产品亮相瞬间卡副歌"}, {"use": "企业/产品", "icon": "🏢", "mood": "轻快商务", "name": "电商促销", "en": "shopping sale energetic pop", "bpm": "120-135", "inst": "流行电子", "scene": "大促、直播预热", "tip": "价格字幕弹出对齐重音"}, {"use": "企业/产品", "icon": "🏢", "mood": "信任稳重", "name": "金融稳重", "en": "finance corporate trustworthy piano", "bpm": "80-100", "inst": "钢琴+低音弦乐", "scene": "银行、保险、咨询", "tip": "避免花哨音色，突出专业感"}, {"use": "企业/产品", "icon": "🏢", "mood": "信任稳重", "name": "医疗健康", "en": "medical healthcare calm piano", "bpm": "65-85", "inst": "钢琴+氛围", "scene": "医院、健康产品", "tip": "音量柔和，忌紧张音色"}, {"use": "企业/产品", "icon": "🏢", "mood": "信任稳重", "name": "教育培训", "en": "education inspiring acoustic", "bpm": "90-110", "inst": "吉他+钢琴", "scene": "课程、校园、培训机构", "tip": "学员笑脸段落配副歌"}, {"use": "旅行/风光", "icon": "🌍", "mood": "壮阔", "name": "山川史诗", "en": "epic nature mountains cinematic", "bpm": "80-100", "inst": "管弦+合唱", "scene": "雪山、峡谷、大江大河", "tip": "航拍拉升镜头配渐强"}, {"use": "旅行/风光", "icon": "🌍", "mood": "壮阔", "name": "海洋辽阔", "en": "ocean waves cinematic ambient", "bpm": "60-80", "inst": "氛围+钢琴", "scene": "海岛、海岸线", "tip": "海浪声与音乐各占一半"}, {"use": "旅行/风光", "icon": "🌍", "mood": "壮阔", "name": "星空银河", "en": "space stars ambient cinematic", "bpm": "55-75", "inst": "合成器氛围", "scene": "星空、延时摄影", "tip": "延时画面配长音最合适"}, {"use": "旅行/风光", "icon": "🌍", "mood": "治愈", "name": "森林清晨", "en": "forest morning birds piano", "bpm": "60-80", "inst": "钢琴+自然音", "scene": "森林、溪流、田园", "tip": "保留鸟鸣环境音"}, {"use": "旅行/风光", "icon": "🌍", "mood": "治愈", "name": "田园牧歌", "en": "pastoral countryside folk", "bpm": "75-95", "inst": "民谣+长笛", "scene": "乡村、田野、牧场", "tip": "适合慢节奏叙事"}, {"use": "旅行/风光", "icon": "🌍", "mood": "治愈", "name": "雨后清新", "en": "rain calm piano healing", "bpm": "60-75", "inst": "钢琴独奏", "scene": "雨景、窗边、独处", "tip": "雨声做底，钢琴做主"}, {"use": "旅行/风光", "icon": "🌍", "mood": "自由", "name": "草原驰骋", "en": "grassland horse free folk", "bpm": "100-120", "inst": "马头琴+打击乐", "scene": "草原、骑行、奔跑", "tip": "奔跑镜头踩鼓点"}, {"use": "旅行/风光", "icon": "🌍", "mood": "自由", "name": "海岛度假", "en": "tropical island ukulele vacation", "bpm": "95-115", "inst": "尤克里里+钢鼓", "scene": "海岛、沙滩、度假", "tip": "适合明亮高饱和画面"}, {"use": "旅行/风光", "icon": "🌍", "mood": "自由", "name": "城市漫游", "en": "city walk jazz urban", "bpm": "90-110", "inst": "爵士+贝斯", "scene": "城市街头、夜景漫步", "tip": "人流延时配爵士很出片"}, {"use": "美食", "icon": "🍜", "mood": "烟火气", "name": "市井热闹", "en": "street food market lively chinese", "bpm": "100-120", "inst": "民族打击+笛子", "scene": "夜市、小吃街、菜市场", "tip": "保留摊主吆喝原声做层次"}, {"use": "美食", "icon": "🍜", "mood": "烟火气", "name": "家常温暖", "en": "home cooking warm acoustic", "bpm": "80-100", "inst": "吉他+钢琴", "scene": "家常菜、家人吃饭", "tip": "切菜声可做节奏点"}, {"use": "美食", "icon": "🍜", "mood": "烟火气", "name": "深夜食堂", "en": "late night food lofi jazz", "bpm": "70-90", "inst": "爵士+Lo-fi", "scene": "深夜小馆、独食", "tip": "暖光画面配爵士绝配"}, {"use": "美食", "icon": "🍜", "mood": "高级餐厅", "name": "法餐优雅", "en": "fine dining elegant jazz piano", "bpm": "75-95", "inst": "爵士钢琴+贝斯", "scene": "西餐、酒庄、品鉴", "tip": "上菜镜头放慢，音乐留白"}, {"use": "美食", "icon": "🍜", "mood": "高级餐厅", "name": "日料匠心", "en": "japanese zen koto minimal", "bpm": "60-80", "inst": "古筝/三味线感", "scene": "日料、茶道、匠人", "tip": "刀工特写配拨弦音"}, {"use": "美食", "icon": "🍜", "mood": "高级餐厅", "name": "烘焙甜蜜", "en": "bakery sweet piano cafe", "bpm": "85-105", "inst": "钢琴+木琴", "scene": "蛋糕、面包、甜品店", "tip": "拉丝/切开瞬间卡点"}, {"use": "美食", "icon": "🍜", "mood": "欢快探店", "name": "探店打卡", "en": "food vlog happy ukulele", "bpm": "105-125", "inst": "尤克里里+拍手", "scene": "探店、试吃、打卡", "tip": "第一口表情配副歌进入"}, {"use": "美食", "icon": "🍜", "mood": "欢快探店", "name": "辣味狂欢", "en": "spicy hot energetic funk", "bpm": "115-130", "inst": "Funk+铜管", "scene": "火锅、烧烤、重口味", "tip": "红油翻滚镜头配铜管重音"}, {"use": "美食", "icon": "🍜", "mood": "欢快探店", "name": "清爽夏日饮品", "en": "fresh summer drink pop", "bpm": "110-125", "inst": "流行电子", "scene": "奶茶、冰饮、水果", "tip": "冰块声可做音效层"}, {"use": "运动/健身", "icon": "🏃", "mood": "热血", "name": "健身房燃脂", "en": "workout gym energetic edm", "bpm": "128-140", "inst": "EDM+重鼓", "scene": "撸铁、有氧、团课", "tip": "动作组数与乐句对齐"}, {"use": "运动/健身", "icon": "🏃", "mood": "热血", "name": "赛场冲刺", "en": "sports competition epic drums", "bpm": "130-150", "inst": "管弦+重鼓", "scene": "比赛、冲刺、夺冠", "tip": "冲线瞬间音乐到最高潮"}, {"use": "运动/健身", "icon": "🏃", "mood": "热血", "name": "拳击格斗", "en": "boxing fight aggressive trap", "bpm": "140-160", "inst": "Trap+低音", "scene": "格斗、拳击、力量训练", "tip": "出拳动作踩重音"}, {"use": "运动/健身", "icon": "🏃", "mood": "极限", "name": "滑板街头", "en": "skateboard punk energetic", "bpm": "150-170", "inst": "朋克摇滚", "scene": "滑板、BMX、街头运动", "tip": "摔倒保留原声更真实"}, {"use": "运动/健身", "icon": "🏃", "mood": "极限", "name": "冲浪海浪", "en": "surfing summer rock waves", "bpm": "120-140", "inst": "冲浪摇滚", "scene": "冲浪、海上运动", "tip": "浪尖镜头配吉他 solo"}, {"use": "运动/健身", "icon": "🏃", "mood": "极限", "name": "滑雪速度", "en": "skiing fast electronic snow", "bpm": "128-145", "inst": "电子+合成器", "scene": "滑雪、速降", "tip": "风声与音乐混合"}, {"use": "运动/健身", "icon": "🏃", "mood": "节奏训练", "name": "跑步节拍", "en": "running tempo beat 180bpm", "bpm": "170-180", "inst": "电子节拍", "scene": "跑步、马拉松", "tip": "选与步频接近的 BPM"}, {"use": "运动/健身", "icon": "🏃", "mood": "节奏训练", "name": "瑜伽冥想", "en": "yoga meditation calm ambient", "bpm": "50-65", "inst": "氛围+颂钵感", "scene": "瑜伽、拉伸、冥想", "tip": "呼吸节奏与乐句同步"}, {"use": "运动/健身", "icon": "🏃", "mood": "节奏训练", "name": "舞蹈律动", "en": "dance groove funk rhythm", "bpm": "110-125", "inst": "Funk+贝斯", "scene": "舞蹈、街舞、编舞", "tip": "编舞动作天然踩点"}, {"use": "情感/剧情", "icon": "🎭", "mood": "伤感", "name": "离别钢琴", "en": "sad farewell piano emotional", "bpm": "55-70", "inst": "钢琴独奏", "scene": "离别、车站、背影", "tip": "哭戏处音乐退后，留原声"}, {"use": "情感/剧情", "icon": "🎭", "mood": "伤感", "name": "遗憾弦乐", "en": "regret strings melancholy", "bpm": "60-75", "inst": "大提琴+钢琴", "scene": "回忆、错过、遗憾", "tip": "闪回画面配弦乐长音"}, {"use": "情感/剧情", "icon": "🎭", "mood": "伤感", "name": "雨夜独白", "en": "rainy night sad ambient", "bpm": "55-70", "inst": "氛围+钢琴", "scene": "独白、夜景、孤独", "tip": "雨声与音乐融合"}, {"use": "情感/剧情", "icon": "🎭", "mood": "温暖回忆", "name": "童年时光", "en": "childhood memories music box", "bpm": "65-85", "inst": "音乐盒+钢琴", "scene": "童年、老照片、故乡", "tip": "音乐盒音色自带回忆感"}, {"use": "情感/剧情", "icon": "🎭", "mood": "温暖回忆", "name": "亲情守护", "en": "family love warm strings", "bpm": "65-85", "inst": "弦乐+钢琴", "scene": "父母、家人、团圆", "tip": "拥抱镜头配副歌"}, {"use": "情感/剧情", "icon": "🎭", "mood": "温暖回忆", "name": "友情岁月", "en": "friendship acoustic warm", "bpm": "85-105", "inst": "吉他+口琴", "scene": "朋友、毕业、青春", "tip": "合影定格配结尾乐句"}, {"use": "情感/剧情", "icon": "🎭", "mood": "紧张悬疑", "name": "悬疑推进", "en": "suspense thriller tension strings", "bpm": "90-110", "inst": "弦乐震音+低音", "scene": "悬疑、推理、追踪", "tip": "真相揭晓前留静默"}, {"use": "情感/剧情", "icon": "🎭", "mood": "紧张悬疑", "name": "恐怖氛围", "en": "horror dark ambient scary", "bpm": "50-70", "inst": "暗黑氛围+音效", "scene": "恐怖、惊悚片段", "tip": "跳吓点前音乐渐弱"}, {"use": "情感/剧情", "icon": "🎭", "mood": "紧张悬疑", "name": "对峙压迫", "en": "confrontation dramatic drums", "bpm": "100-120", "inst": "低音鼓+弦乐", "scene": "对峙、谈判、冲突", "tip": "台词交锋处压低音量"}, {"use": "情感/剧情", "icon": "🎭", "mood": "希望", "name": "逆境重生", "en": "hope rebirth inspiring piano", "bpm": "70-90", "inst": "钢琴渐强+弦乐", "scene": "励志、康复、重生", "tip": "从弱到强对应人物转变"}, {"use": "情感/剧情", "icon": "🎭", "mood": "希望", "name": "黎明曙光", "en": "dawn hope ambient sunrise", "bpm": "60-80", "inst": "氛围+钢琴", "scene": "日出、新生、出发", "tip": "日出镜头配音乐打开"}, {"use": "情感/剧情", "icon": "🎭", "mood": "希望", "name": "梦想启程", "en": "dream journey uplifting folk", "bpm": "90-110", "inst": "民谣+弦乐", "scene": "逐梦、远行、毕业", "tip": "行李/车站镜头配副歌"}, {"use": "儿童/家庭", "icon": "🧸", "mood": "可爱", "name": "萌娃日常", "en": "cute baby happy xylophone", "bpm": "100-120", "inst": "木琴+拨弦", "scene": "宝宝日常、萌宠", "tip": "笑声原声比音乐更重要"}, {"use": "儿童/家庭", "icon": "🧸", "mood": "可爱", "name": "童话世界", "en": "fairy tale magic harp", "bpm": "75-95", "inst": "竖琴+长笛", "scene": "童话装扮、绘本故事", "tip": "星光特效配竖琴滑音"}, {"use": "儿童/家庭", "icon": "🧸", "mood": "可爱", "name": "游乐园", "en": "amusement park cheerful circus", "bpm": "115-135", "inst": "马戏团风管乐", "scene": "游乐园、生日派对", "tip": "旋转木马镜头配圆舞曲感"}, {"use": "儿童/家庭", "icon": "🧸", "mood": "温馨", "name": "亲子时光", "en": "family warm piano children", "bpm": "70-90", "inst": "钢琴+吉他", "scene": "亲子互动、成长记录", "tip": "成长蒙太奇配副歌"}, {"use": "儿童/家庭", "icon": "🧸", "mood": "温馨", "name": "晚安摇篮", "en": "lullaby sleep baby calm", "bpm": "50-65", "inst": "音乐盒+钢琴", "scene": "睡前、婴儿、安抚", "tip": "音量轻柔，避免突然强音"}, {"use": "儿童/家庭", "icon": "🧸", "mood": "温馨", "name": "节日团圆", "en": "family reunion festive warm", "bpm": "90-110", "inst": "民族乐器+钢琴", "scene": "春节、团圆饭", "tip": "举杯镜头卡点"}, {"use": "节日/活动", "icon": "🎉", "mood": "喜庆中国风", "name": "春节喜庆", "en": "chinese new year festive traditional", "bpm": "110-130", "inst": "唢呐+锣鼓", "scene": "春节拜年、庙会", "tip": "拜年口号处音乐短暂停顿"}, {"use": "节日/活动", "icon": "🎉", "mood": "喜庆中国风", "name": "国潮电子", "en": "chinese style electronic guochao", "bpm": "120-135", "inst": "民乐采样+电子", "scene": "国潮品牌、汉服活动", "tip": "汉服转身卡鼓点"}, {"use": "节日/活动", "icon": "🎉", "mood": "喜庆中国风", "name": "古风江湖", "en": "ancient chinese guzheng flute", "bpm": "75-95", "inst": "古筝+竹笛", "scene": "古风、汉服、武侠", "tip": "剑舞/舞蹈配笛子乐句"}, {"use": "节日/活动", "icon": "🎉", "mood": "颁奖年会", "name": "颁奖典礼", "en": "award ceremony grand orchestra", "bpm": "95-115", "inst": "管弦+铜管", "scene": "颁奖、上台领奖", "tip": "获奖者上台步伐配乐句"}, {"use": "节日/活动", "icon": "🎉", "mood": "颁奖年会", "name": "年会开场", "en": "annual party opening energetic", "bpm": "125-140", "inst": "电子+铜管", "scene": "年会开场、倒计时", "tip": "倒计时数字与鼓点同步"}, {"use": "节日/活动", "icon": "🎉", "mood": "颁奖年会", "name": "抽奖紧张", "en": "lottery suspense drum roll", "bpm": "100-120", "inst": "鼓点渐强", "scene": "抽奖环节", "tip": "开奖瞬间停鼓+欢呼"}, {"use": "节日/活动", "icon": "🎉", "mood": "生日派对", "name": "生日快乐", "en": "birthday party happy celebration", "bpm": "110-130", "inst": "流行+拍手", "scene": "生日、派对、惊喜", "tip": "吹蜡烛前音乐渐弱"}, {"use": "节日/活动", "icon": "🎉", "mood": "生日派对", "name": "圣诞温馨", "en": "christmas warm bells piano", "bpm": "80-100", "inst": "铃铛+钢琴", "scene": "圣诞、冬日活动", "tip": "雪花特效配铃铛音"}, {"use": "节日/活动", "icon": "🎉", "mood": "生日派对", "name": "万圣节搞怪", "en": "halloween spooky fun music", "bpm": "100-120", "inst": "管风琴+搞怪音效", "scene": "万圣节、装扮派对", "tip": "惊吓点配音效更有效"}, {"use": "纪录片/知识", "icon": "📚", "mood": "沉稳旁白", "name": "旁白底乐", "en": "documentary background calm piano", "bpm": "60-80", "inst": "钢琴+氛围垫音", "scene": "旁白解说、访谈背景", "tip": "旁白时音量压到 15%-25%"}, {"use": "纪录片/知识", "icon": "📚", "mood": "沉稳旁白", "name": "历史厚重", "en": "history documentary epic strings", "bpm": "65-85", "inst": "低音弦乐+合唱垫", "scene": "历史、文物、古迹", "tip": "文物特写配长音"}, {"use": "纪录片/知识", "icon": "📚", "mood": "沉稳旁白", "name": "科学探索", "en": "science discovery curious ambient", "bpm": "75-95", "inst": "电子氛围+钢琴", "scene": "科普、实验、宇宙", "tip": "实验成功瞬间音乐打开"}, {"use": "纪录片/知识", "icon": "📚", "mood": "好奇探索", "name": "自然奇观", "en": "nature wonder cinematic curious", "bpm": "70-90", "inst": "管弦+木管", "scene": "自然、动物、奇观", "tip": "动物出现配木管乐句"}, {"use": "纪录片/知识", "icon": "📚", "mood": "好奇探索", "name": "城市观察", "en": "urban documentary jazz observation", "bpm": "85-105", "inst": "爵士+贝斯", "scene": "城市纪录片、市井观察", "tip": "保留市井原声做底"}, {"use": "纪录片/知识", "icon": "📚", "mood": "好奇探索", "name": "人物传记", "en": "biography emotional piano story", "bpm": "60-80", "inst": "钢琴+大提琴", "scene": "人物故事、传记片", "tip": "人生转折点换乐段"}, {"use": "游戏/动漫", "icon": "🎮", "mood": "热血战斗", "name": "Boss 战", "en": "boss battle epic game orchestra", "bpm": "140-160", "inst": "管弦+合唱+重鼓", "scene": "Boss 战、团战高光", "tip": "大招释放卡重音"}, {"use": "游戏/动漫", "icon": "🎮", "mood": "热血战斗", "name": "电竞高光", "en": "esports highlight energetic edm", "bpm": "130-150", "inst": "EDM+Trap", "scene": "击杀集锦、操作秀", "tip": "击杀瞬间踩鼓点"}, {"use": "游戏/动漫", "icon": "🎮", "mood": "热血战斗", "name": "武侠江湖", "en": "wuxia chinese martial arts music", "bpm": "100-125", "inst": "笛子+琵琶+鼓", "scene": "武侠游戏、古风剪辑", "tip": "招式连段配鼓点"}, {"use": "游戏/动漫", "icon": "🎮", "mood": "清新二次元", "name": "校园日常", "en": "anime school slice of life piano", "bpm": "85-105", "inst": "钢琴+吉他", "scene": "校园、日常、治愈番", "tip": "适合 AMV 慢剪"}, {"use": "游戏/动漫", "icon": "🎮", "mood": "清新二次元", "name": "像素复古", "en": "chiptune retro 8bit game", "bpm": "120-140", "inst": "8-bit 电子", "scene": "复古游戏、像素风", "tip": "转场用游戏音效"}, {"use": "游戏/动漫", "icon": "🎮", "mood": "清新二次元", "name": "冒险出发", "en": "adventure rpg journey orchestra", "bpm": "95-115", "inst": "管弦+木管", "scene": "RPG、冒险、探索", "tip": "地图展开配主题旋律"}, {"use": "游戏/动漫", "icon": "🎮", "mood": "紧张氛围", "name": "潜行紧张", "en": "stealth tension ambient game", "bpm": "70-90", "inst": "氛围+心跳鼓", "scene": "潜行、恐怖游戏", "tip": "被发现瞬间音乐突变"}, {"use": "游戏/动漫", "icon": "🎮", "mood": "紧张氛围", "name": "末日废土", "en": "post apocalyptic dark ambient", "bpm": "55-75", "inst": "暗黑氛围+吉他", "scene": "末日、废土、生存", "tip": "风声环境音叠加"}, {"use": "游戏/动漫", "icon": "🎮", "mood": "紧张氛围", "name": "赛博朋克", "en": "cyberpunk synthwave neon", "bpm": "110-128", "inst": "Synthwave 合成器", "scene": "赛博朋克、霓虹夜景", "tip": "霓虹闪烁与节拍同步"}];
+var sel = {use:'', mood:'', style:''};
+var favOnly = false;
+var favs = JSON.parse(localStorage.getItem('audio-favs')||'[]');
+
+function $(id){return document.getElementById(id);}
+function toast(msg){var t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none';},1600);}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function renderChips(){
+  var uc=$('use-chips'); uc.innerHTML='';
+  USES.forEach(function(u){
+    var n=ENTRIES.filter(function(e){return e.use===u.name;}).length;
+    var b=document.createElement('button');
+    b.className='chip'+(sel.use===u.name?' on':'');
+    b.innerHTML=u.icon+' '+esc(u.name)+' <small>'+n+'</small>';
+    b.title=u.desc;
+    b.onclick=function(){
+      sel.use = sel.use===u.name ? '' : u.name;
+      sel.mood=''; sel.style=''; render();
+    };
+    uc.appendChild(b);
+  });
+  var moods=[];
+  if(sel.use){
+    var u=USES.filter(function(x){return x.name===sel.use;})[0];
+    moods=u?u.moods:[];
+  }
+  $('mood-level').style.display = sel.use ? '' : 'none';
+  var mc=$('mood-chips'); mc.innerHTML='';
+  moods.forEach(function(m){
+    var b=document.createElement('button');
+    b.className='chip'+(sel.mood===m?' on':'');
+    b.textContent=m;
+    b.onclick=function(){ sel.mood = sel.mood===m?'':m; sel.style=''; render(); };
+    mc.appendChild(b);
+  });
+  var styles=[];
+  if(sel.use&&sel.mood){
+    styles=ENTRIES.filter(function(e){return e.use===sel.use&&e.mood===sel.mood;})
+                  .map(function(e){return e.name;});
+  }
+  $('style-level').style.display = (sel.use&&sel.mood) ? '' : 'none';
+  var sc=$('style-chips'); sc.innerHTML='';
+  styles.forEach(function(s){
+    var b=document.createElement('button');
+    b.className='chip'+(sel.style===s?' on':'');
+    b.textContent=s;
+    b.onclick=function(){ sel.style = sel.style===s?'':s; render(); };
+    sc.appendChild(b);
+  });
+}
+
+function filtered(){
+  var q=$('q').value.trim().toLowerCase();
+  return ENTRIES.filter(function(e){
+    if(sel.use&&e.use!==sel.use) return false;
+    if(sel.mood&&e.mood!==sel.mood) return false;
+    if(sel.style&&e.name!==sel.style) return false;
+    if(favOnly&&favs.indexOf(e.use+'|'+e.mood+'|'+e.name)<0) return false;
+    if(q){
+      var hay=(e.use+' '+e.mood+' '+e.name+' '+e.en+' '+e.inst+' '+e.scene+' '+e.bpm).toLowerCase();
+      var words=q.split(/\s+/);
+      for(var i=0;i<words.length;i++) if(hay.indexOf(words[i])<0) return false;
+    }
+    return true;
+  });
+}
+
+function pixabayUrl(en){return 'https://pixabay.com/music/search/'+encodeURIComponent(en)+'/';}
+function mixkitUrl(en){return 'https://mixkit.co/free-stock-music/?q='+encodeURIComponent(en);}
+
+function card(e){
+  var key=e.use+'|'+e.mood+'|'+e.name;
+  var fav=favs.indexOf(key)>=0;
+  return '<div class="card">'+
+    '<div class="path">'+e.icon+' '+esc(e.use)+' › '+esc(e.mood)+' › '+esc(e.name)+'</div>'+
+    '<h4>'+esc(e.name)+'</h4>'+
+    '<div class="meta">'+
+      '<span>🎼 乐器：'+esc(e.inst)+'</span>'+
+      '<span>🥁 节奏：'+esc(e.bpm)+' BPM</span>'+
+      '<span>🎬 适用画面：'+esc(e.scene)+'</span>'+
+      '<span>✂️ 剪辑建议：'+esc(e.tip)+'</span>'+
+    '</div>'+
+    '<div class="kw">搜索词：<code>'+esc(e.en)+'</code></div>'+
+    '<div class="actions">'+
+      '<a class="main" target="_blank" rel="noopener" href="'+pixabayUrl(e.en)+'">去 Pixabay 找歌</a>'+
+      '<a class="alt" target="_blank" rel="noopener" href="'+mixkitUrl(e.en)+'">去 Mixkit 找歌</a>'+
+      '<button onclick="copyKw(\''+e.en.replace(/'/g,"\\'")+'\')">复制搜索词</button>'+
+      '<button onclick="toggleOneFav(\''+key.replace(/'/g,"\\'")+'\')">'+(fav?'★ 已收藏':'☆ 收藏')+'</button>'+
+    '</div></div>';
+}
+
+function render(){
+  renderChips();
+  var path=[];
+  if(sel.use)path.push(sel.use);
+  if(sel.mood)path.push(sel.mood);
+  if(sel.style)path.push(sel.style);
+  $('crumb').innerHTML = path.length
+    ? '当前路径：<b>'+path.map(esc).join(' › ')+'</b>（点已选标签可取消）'
+    : '从上面选一个用途开始，一级一级细化；也可以直接搜索关键词。';
+  var list=filtered();
+  $('count').textContent='共 '+list.length+' 个选曲方案';
+  $('grid').innerHTML=list.map(card).join('');
+  $('empty').style.display=list.length?'none':'';
+  $('fav-btn').textContent=favOnly?'★ 只看收藏':'☆ 只看收藏';
+}
+
+function copyKw(en){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(en).then(function(){toast('搜索词已复制：'+en);});
+  }else{
+    var ta=document.createElement('textarea');ta.value=en;document.body.appendChild(ta);
+    ta.select();document.execCommand('copy');ta.remove();toast('搜索词已复制：'+en);
+  }
+}
+function toggleOneFav(key){
+  var i=favs.indexOf(key);
+  if(i>=0)favs.splice(i,1);else favs.push(key);
+  localStorage.setItem('audio-favs',JSON.stringify(favs));
+  render();
+}
+function toggleFav(){favOnly=!favOnly;render();}
+function randomPick(){
+  var list=filtered();
+  if(!list.length){toast('当前筛选下没有方案');return;}
+  var e=list[Math.floor(Math.random()*list.length)];
+  sel={use:e.use,mood:e.mood,style:e.name};
+  $('q').value='';favOnly=false;render();
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast('灵感来了：'+e.use+' · '+e.mood+' · '+e.name);
+}
+function clearAll(){sel={use:'',mood:'',style:''};favOnly=false;$('q').value='';render();}
+
+$('q').addEventListener('input',render);
+$('total').textContent=ENTRIES.length;
+render();
+</script>
+</body>
+</html>
