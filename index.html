@@ -76,6 +76,9 @@
 </header>
 <nav>
   <a href="audio.html">🎵 音频挑选</a>
+  <a href="#layoff">裁员赔偿</a>
+  <a href="#overtime">加班费</a>
+  <a href="#leave">年假折算</a>
   <a href="#salary">工资个税</a>
   <a href="#loan">房贷计算</a>
   <a href="#bmi">BMI</a>
@@ -89,6 +92,48 @@
     <h2>🎵 剪辑音频挑选工具</h2>
     <p class="desc">宣传片、婚礼、快剪等 12 大用途，震撼、温柔、热血等情绪一级一级细化，120 个选曲方案，附英文搜索词直达免费可商用曲库。</p>
     <button onclick="location.href='audio.html'">打开音频挑选工具 →</button>
+  </section>
+
+
+  <section id="layoff">
+    <h2>⚖️ 裁员赔偿计算器（N / N+1 / 2N）</h2>
+    <p class="desc">被裁、被劝退先算清自己应得多少。N=工作年限（满6个月按1年，不满6个月按0.5年），月工资为离职前12个月平均工资。结果为估算，具体以劳动合同法及当地规定为准。</p>
+    <label>入职日期</label>
+    <input id="lay-start" type="date">
+    <label>离职日期</label>
+    <input id="lay-end" type="date">
+    <label>月平均工资（元，含奖金补贴）</label>
+    <input id="lay-salary" type="number" inputmode="decimal" placeholder="例如 8000">
+    <button onclick="calcLayoff()">计算赔偿金额</button>
+    <div class="result" id="lay-result"></div>
+  </section>
+
+  <section id="overtime">
+    <h2>⏰ 加班费计算器</h2>
+    <p class="desc">工作日1.5倍、休息日2倍、法定节假日3倍。月计薪天数21.75天。</p>
+    <label>月工资（元）</label>
+    <input id="ot-salary" type="number" inputmode="decimal" placeholder="例如 8000">
+    <div class="row">
+      <div><label>工作日加班（小时）</label><input id="ot-weekday" type="number" inputmode="decimal" placeholder="0"></div>
+      <div><label>休息日加班（小时）</label><input id="ot-weekend" type="number" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <label>法定节假日加班（小时）</label>
+    <input id="ot-holiday" type="number" inputmode="decimal" placeholder="0">
+    <button onclick="calcOvertime()">计算加班费</button>
+    <div class="result" id="ot-result"></div>
+  </section>
+
+  <section id="leave">
+    <h2>🌴 年假折算计算器</h2>
+    <p class="desc">未休年假折算工资：日工资×未休天数×200%（另含正常工资合计300%口径说明）。工龄1-10年5天、10-20年10天、20年以上15天。</p>
+    <label>月工资（元）</label>
+    <input id="lv-salary" type="number" inputmode="decimal" placeholder="例如 8000">
+    <div class="row">
+      <div><label>累计工龄（年）</label><input id="lv-years" type="number" inputmode="decimal" placeholder="例如 6"></div>
+      <div><label>未休年假（天）</label><input id="lv-days" type="number" inputmode="decimal" placeholder="例如 5"></div>
+    </div>
+    <button onclick="calcLeave()">计算折算金额</button>
+    <div class="result" id="lv-result"></div>
   </section>
 
   <section id="salary">
@@ -210,6 +255,13 @@
     <button onclick="calcUnit()">换算</button>
     <div class="result" id="unit-result"></div>
   </section>
+
+
+
+
+
+
+
 
   <div class="ad-slot wide" id="ad-slot">广告位预留 · 接入广告联盟后在此展示</div>
 
@@ -349,6 +401,37 @@ function calcUnit(){
   var result=v*UNITS[from]/UNITS[to];
   show('unit-result',
     v+' '+from+' = <span class="big">'+(Math.abs(result)>=0.01?fmt(result):result.toPrecision(4))+'</span> '+to);
+}
+
+
+function calcLayoff(){
+  var st=document.getElementById('lay-start').value, en=document.getElementById('lay-end').value, sal=num('lay-salary');
+  if(!st||!en||sal<=0){show('lay-result','请填入职日期、离职日期和月平均工资');return;}
+  var start=new Date(st), end=new Date(en);
+  if(end<=start){show('lay-result','离职日期需晚于入职日期');return;}
+  var months=(end.getFullYear()-start.getFullYear())*12+(end.getMonth()-start.getMonth())+(end.getDate()>=start.getDate()?0:-1);
+  var years=Math.floor(months/12), rem=months%12;
+  var N=years+(rem>=6?1:(rem>0?0.5:0)); if(N<0.5)N=0.5;
+  show('lay-result','工作年限约 <b>'+years+'年'+rem+'个月</b>，N = <b>'+N+'</b><br>'
+    +'经济补偿金 N：<b>'+fmt(N*sal)+' 元</b><br>'
+    +'N+1（未提前30天通知）：<b>'+fmt((N+1)*sal)+' 元</b><br>'
+    +'违法解除 2N：<b>'+fmt(2*N*sal)+' 元</b><br>'
+    +'<span style="font-size:13px;color:var(--muted)">提示：月工资高于当地社平工资3倍的，按3倍封顶且年限最高12年；协商解除一般为N，违法解除为2N。保留合同、工资流水、考勤记录，争议可拨12333或申请劳动仲裁（免费）。</span>');
+}
+function calcOvertime(){
+  var sal=num('ot-salary'); if(sal<=0){show('ot-result','请输入月工资');return;}
+  var hourly=sal/21.75/8;
+  var a=num('ot-weekday')*hourly*1.5, b=num('ot-weekend')*hourly*2, c=num('ot-holiday')*hourly*3;
+  show('ot-result','小时工资 <b>'+fmt(hourly)+' 元</b><br>工作日加班费 '+fmt(a)+' 元 · 休息日 '+fmt(b)+' 元 · 节假日 '+fmt(c)+' 元<br>加班费合计 <b>'+fmt(a+b+c)+' 元</b>');
+}
+function calcLeave(){
+  var sal=num('lv-salary'), years=num('lv-years'), days=num('lv-days');
+  if(sal<=0){show('lv-result','请输入月工资');return;}
+  var entitled= years>=20?15:(years>=10?10:(years>=1?5:0));
+  var daily=sal/21.75;
+  show('lv-result','按工龄应享年假 <b>'+entitled+' 天</b>，日工资 <b>'+fmt(daily)+' 元</b><br>'
+    +'未休 '+days+' 天折算（200%部分）：<b>'+fmt(daily*days*2)+' 元</b><br>'
+    +'<span style="font-size:13px;color:var(--muted)">说明：未休年假工资报酬为日工资×天数×300%，其中100%为正常工资、200%为额外折算，上方为额外应补部分。</span>');
 }
 </script>
 
