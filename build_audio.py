@@ -455,15 +455,86 @@ input[type=range]{accent-color:var(--accent)}
   .scroll-hint{animation:none}
   *{transition:none!important}
 }
+
+/* ===== v2 二级页与一级页统一 + 打赏弹窗排版修复 ===== */
+html{scroll-behavior:smooth}
+section[id],.level[id]{scroll-margin-top:76px}
+/* 打赏弹窗：标题居中、关闭按钮同行对齐 */
+.tip-box{padding:20px 22px 24px;max-width:360px}
+.tip-head{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:8px;margin-bottom:8px}
+.tip-head h3{margin:0;font-size:18px;font-weight:720;letter-spacing:.01em;line-height:1.35;text-align:center}
+.tip-head-spacer{width:38px;height:38px}
+.tip-close{position:static;width:38px;height:38px;border-radius:50%;background:rgba(15,23,42,.06);border:1px solid rgba(15,23,42,.08);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;color:#64748b;padding:0;box-shadow:none;cursor:pointer;transition:background .16s ease,color .16s ease,transform .16s ease}
+.tip-close:hover{background:rgba(15,23,42,.12);color:#0f172a;transform:rotate(90deg)}
+.tip-box p{line-height:1.65}
+.tip-box img{margin:16px auto 10px}
+@media(max-width:480px){.tip-box{padding:16px 16px 20px}.tip-head{grid-template-columns:36px 1fr 36px}.tip-close,.tip-head-spacer{width:36px;height:36px}.tip-head h3{font-size:17px}}
+
+/* 二级工具页：沿用一级页深墨+毛玻璃+香槟金 */
+.tool-topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:rgba(11,18,32,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.09)}
+.back-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:15px;font-weight:650;letter-spacing:.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:background .16s ease,transform .16s ease}
+.back-btn:hover{background:rgba(255,255,255,.18);transform:translateX(-2px)}
+.topbar-actions{display:flex;gap:8px}
+.topbar-actions .tip-btn{min-height:42px;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:14px;box-shadow:none}
+.topbar-actions .tip-btn:hover{background:rgba(255,255,255,.18)}
+header.tool-hero{position:relative;overflow:hidden;background:radial-gradient(620px 300px at 18% -10%,rgba(99,102,241,.38),transparent 62%),radial-gradient(520px 280px at 88% 0%,rgba(201,164,92,.26),transparent 60%),linear-gradient(160deg,#0b1220,#1b2440);color:#fff;text-align:left;padding:34px 20px 30px}
+header.tool-hero .hero-inner{max-width:960px;margin:0 auto}
+header.tool-hero h1{font-size:30px;font-weight:750;letter-spacing:-.01em;line-height:1.25;margin:0 0 8px}
+header.tool-hero p{color:rgba(255,255,255,.78);font-size:15px;line-height:1.7;margin:0;max-width:720px}
+header.tool-hero p a{color:#e7cf9a}
+.wrap,main{max-width:960px;margin:0 auto;padding:20px 16px 8px}
+.level,section{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-sm);padding:22px;margin:0 0 16px}
+.level h3,section h2{font-size:18px;font-weight:720;letter-spacing:.01em;margin:0 0 14px}
+.level h3 span{color:var(--muted);font-weight:500;font-size:13.5px;margin-left:6px}
+.searchbar{display:flex;gap:10px;margin:0 0 16px}
+.searchbar input{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);padding:0 16px;font-size:15px;box-shadow:var(--shadow-sm);outline:none}
+.searchbar input:focus{border-color:#c9a45c;box-shadow:0 0 0 4px rgba(201,164,92,.18)}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{min-height:42px;padding:9px 16px;border-radius:999px}
+.grid{gap:14px}
+.card,.plan-card{border-radius:18px}
+.privacy{border-radius:18px;padding:18px 20px;margin:0 0 16px}
+.tool-tabs{position:sticky;top:63px;z-index:55;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;margin:0 0 6px;background:transparent;scrollbar-width:none}
+.tool-tabs::-webkit-scrollbar{display:none}
+.tool-tab{flex:0 0 auto;min-height:44px;padding:10px 17px;border-radius:999px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:15px;font-weight:620;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.tool-tab:hover{transform:translateY(-1px)}
+.tool-tab.on{background:#17233f;border-color:#c9a45c;color:#fff}
+@media(prefers-color-scheme:dark){.tool-tab.on{background:#e8ecf4;color:#14161b}}
+.wm-tool{display:none}
+.wm-tool.show{display:block;animation:toolIn .22s ease}
+@keyframes toolIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:480px){
+  .tool-topbar{padding:9px 12px}
+  .back-btn{padding:9px 13px;font-size:14.5px}
+  .topbar-actions .tip-btn{padding:9px 11px;font-size:13.5px}
+  header.tool-hero{padding:26px 16px 24px}
+  header.tool-hero h1{font-size:25px}
+  .wrap,main{padding:16px 12px 4px}
+  .level,section{padding:18px 16px;border-radius:18px}
+  .tool-tabs{top:61px}
+}
+@media(prefers-reduced-motion:reduce){.wm-tool.show{animation:none}}
+
+
+/* v2 audio polish */
+.sources{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-sm);padding:22px;margin:0 0 16px}
+.sources h3{font-size:17px;font-weight:720;margin:0 0 10px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.crumb{color:var(--muted);font-size:14px;margin:0 0 12px}
+.card{border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:transform .16s ease,box-shadow .16s ease}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+@media(max-width:480px){.sources{padding:18px 16px}}
 </style>
 </head>
 <body>
-<header>
+<div class="tool-topbar">
+  <a class="back-btn" href="index.html">← 返回工具箱</a>
+  <div class="topbar-actions"><button class="tip-btn" onclick="openTip()">☕ 打赏作者</button><button class="tip-btn" onclick="shareSite()">📤 分享</button></div>
+</div>
+<header class="tool-hero"><div class="hero-inner">
   <h1>🎵 剪辑音频挑选工具</h1>
-  <p>用途 → 情绪 → 风格，一级一级细化，帮你快速找到合适的 BGM · <a href="index.html">返回工具箱</a></p>
-
-  <button class="tip-btn" onclick="openTip()">☕ 打赏作者</button> <button class="tip-btn" onclick="shareSite()">📤 分享给朋友</button>
-</header>
+  <p>用途 → 情绪 → 风格，一级一级细化，帮你快速找到合适的 BGM。点哪个选哪个，下面直接出选曲方案。</p>
+</div></header>
 <div class="wrap">
   <div class="searchbar">
     <input id="q" type="search" placeholder="搜索：婚礼 温柔 钢琴 / 宣传片 震撼 / wedding piano…">
@@ -653,8 +724,7 @@ render();
 
 <div class="tip-modal" id="tip-modal" onclick="if(event.target===this)closeTip()">
   <div class="tip-box">
-    <button class="tip-close" onclick="closeTip()" aria-label="关闭">×</button>
-    <h3>☕ 请作者喝杯咖啡</h3>
+    <div class="tip-head"><span class="tip-head-spacer"></span><h3>☕ 请作者喝杯咖啡</h3><button class="tip-close" onclick="closeTip()" aria-label="关闭">×</button></div>
     <p>工具全部免费使用，觉得好用欢迎打赏支持继续更新</p>
     <img src="alipay-qr.jpg" alt="支付宝打赏收款码">
     <p>打开支付宝扫一扫 · 金额随意，感谢支持 🙏</p>
