@@ -346,6 +346,31 @@ section.tool.open{animation:fx-in .42s var(--fx-ease)}
   .fx-ripple{display:none!important}
 }
 
+
+/* ===== 留言板（Waline） ===== */
+.guestbook-wrap{max-width:860px;margin:0 auto;padding:4px 16px 8px}
+#guestbook{scroll-margin-top:76px}
+#guestbook .gb-note{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.65}
+#waline-loading{text-align:center;color:var(--muted);font-size:14px;padding:28px 12px;
+  border:1px dashed var(--border);border-radius:14px;background:var(--soft)}
+#waline-loading button{width:auto;margin:12px auto 0;padding:9px 22px;font-size:14px}
+#waline{--waline-theme-color:#1e40af;--waline-active-color:#c9a45c;
+  --waline-color:var(--text);--waline-bg-color:var(--card);
+  --waline-bg-color-light:var(--soft);--waline-bg-color-hover:var(--result-bg);
+  --waline-border-color:var(--border);--waline-disable-bg-color:var(--soft);
+  --waline-disable-color:var(--muted);--waline-dark-grey:var(--muted);
+  --waline-light-grey:var(--muted);--waline-info-bg-color:var(--soft);
+  --waline-info-color:var(--muted);--waline-bq-color:var(--soft);
+  --waline-badge-color:#c9a45c;font-size:15px}
+/* 本站全局 button/input 样式不干扰 Waline 内部控件 */
+#waline button{width:auto;margin-top:0;box-shadow:none;overflow:visible}
+#waline button:hover{filter:none;transform:none}
+#waline .fx-ripple{display:none}
+#waline input{width:auto}
+#waline .wl-header input{width:0}
+@media (prefers-color-scheme: dark){
+  #waline{--waline-theme-color:#3d5fb8;--waline-active-color:#c9a45c}
+}
 </style>
 </head>
 <body>
@@ -420,6 +445,7 @@ section.tool.open{animation:fx-in .42s var(--fx-ease)}
   <a href="#electric">电费</a>
   <a href="#date">日期天数</a>
   <a href="#unit">单位换算</a>
+  <a href="#guestbook">💬 留言板</a>
 </nav>
 <main>
   <p class="tools-hint" id="tools-hint">👆 回到顶部选一个大类，再选具体工具，计算器会显示在这里</p>
@@ -598,6 +624,16 @@ section.tool.open{animation:fx-in .42s var(--fx-ease)}
 
 
 </main>
+
+<div class="guestbook-wrap">
+  <section id="guestbook">
+    <h2>💬 留言板</h2>
+    <p class="desc">想要什么工具？遇到什么问题？留言告诉作者，好的建议会做进工具箱。填个昵称就能留言，不用注册登录。</p>
+    <div id="waline-loading">留言板加载中…（免费服务首次唤醒可能稍慢，请稍等）</div>
+    <div id="waline"></div>
+    <p class="gb-note">留言会公开展示，请勿填写身份证号、手机号等隐私信息；广告和无关内容会被删除。</p>
+  </section>
+</div>
 <footer>
   实用工具箱 · 所有计算均在浏览器本地完成，不收集任何数据<br>
   计算结果仅供参考，不构成财务或医疗建议
@@ -831,6 +867,56 @@ function shareSite(){
 <script>
 function openTip(){document.getElementById('tip-modal').classList.add('open');}
 function closeTip(){document.getElementById('tip-modal').classList.remove('open');}
+</script>
+
+<script>
+/* 留言板：滚动到附近才懒加载 Waline，不拖慢首屏 */
+(function(){
+  var loaded=false;
+  function fail(){
+    var box=document.getElementById('waline-loading');
+    if(box){box.innerHTML='留言板没加载出来，可能是网络或免费服务正在唤醒。<br><button type="button" onclick="retryGuestbook()">再试一次</button>';box.style.display='block';}
+  }
+  function load(){
+    if(loaded)return; loaded=true;
+    var css=document.createElement('link');
+    css.rel='stylesheet';
+    css.href='https://unpkg.com/@waline/client@v3/dist/waline.css';
+    document.head.appendChild(css);
+    import('https://unpkg.com/@waline/client@v3/dist/waline.js').then(function(mod){
+      mod.init({
+        el:'#waline',
+        serverURL:'https://waline-comments-7rce.onrender.com',
+        path:'/',
+        lang:'zh-CN',
+        dark:'auto',
+        meta:['nick','mail'],
+        requiredMeta:['nick'],
+        login:'disable',
+        pageSize:10,
+        reaction:false,
+        imageUploader:false,
+        search:false,
+        wordLimit:1000,
+        locale:{placeholder:'想要什么工具？遇到什么问题？在这里留言告诉作者…'}
+      });
+      var box=document.getElementById('waline-loading');
+      if(box)box.style.display='none';
+    }).catch(function(){ loaded=false; fail(); });
+  }
+  window.retryGuestbook=function(){
+    var box=document.getElementById('waline-loading');
+    if(box){box.textContent='留言板加载中…（免费服务首次唤醒可能稍慢，请稍等）';box.style.display='block';}
+    load();
+  };
+  var target=document.getElementById('guestbook');
+  if(target&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      if(entries[0].isIntersecting){ io.disconnect(); load(); }
+    },{rootMargin:'600px 0px'});
+    io.observe(target);
+  }else{ load(); }
+})();
 </script>
 <script data-goatcounter="https://huarongchengshizhu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 

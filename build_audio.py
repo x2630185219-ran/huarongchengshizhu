@@ -646,7 +646,7 @@ section.tool.open{animation:fx-in .42s var(--fx-ease)}
 </div>
 
 <div class="ad-slot">广告位预留 · 接入广告联盟后在此展示</div>
-<footer>剪辑音频挑选工具 · 共 <span id="total"></span> 个选曲方案 · 收藏保存在本机浏览器</footer>
+<footer>剪辑音频挑选工具 · 共 <span id="total"></span> 个选曲方案 · 收藏保存在本机浏览器<br><a href="index.html#guestbook" style="color:var(--accent);text-decoration:none;font-weight:650">💬 去留言板</a></footer>
 <div class="toast" id="toast"></div>
 
 <script>
