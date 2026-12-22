@@ -284,6 +284,75 @@ header.tool-hero p a{color:#e7cf9a}
 .card{border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:transform .16s ease,box-shadow .16s ease}
 .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
 @media(max-width:480px){.sources{padding:18px 16px}}
+
+/* ===== v3 按钮点击动画体系（全站统一） ===== */
+:root{--fx-spring:cubic-bezier(.22,1.4,.36,1);--fx-ease:cubic-bezier(.22,1,.36,1)}
+*{-webkit-tap-highlight-color:transparent}
+button,a.cat-btn,.back-btn,nav a,.actions a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;
+  transition:transform .28s var(--fx-spring),background-color .25s var(--fx-ease),border-color .25s var(--fx-ease),
+    color .25s var(--fx-ease),box-shadow .3s var(--fx-ease),filter .2s var(--fx-ease),opacity .2s var(--fx-ease)}
+/* 按下瞬间：微缩 + 亮度微沉 + 阴影收缩，松手弹簧回弹 */
+button:active:not(:disabled),a.cat-btn:active,.back-btn:active,.actions a:active{
+  transform:scale(.965);filter:brightness(.97);transition-duration:.07s,.07s,.07s,.07s,.07s,.07s,.07s}
+.cat-btn:active{transform:scale(.982)}
+.chip:active,.sub-btn:active,.tool-tab:active,nav a:active{transform:scale(.94)}
+.tip-close:active{transform:scale(.88) rotate(90deg)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none!important;filter:none!important}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 桌面 hover：上浮 + 阴影加深（触屏不粘滞） */
+@media(hover:hover) and (pointer:fine){
+  button:hover:not(:disabled),a.cat-btn:hover,.back-btn:hover,.actions a:hover{transform:translateY(-2px)}
+  .chip:hover,.sub-btn:hover,.tool-tab:hover,nav a:hover{transform:translateY(-1.5px)}
+  .cat-btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 22px 40px -18px rgba(0,0,0,.65)}
+  button:active:not(:disabled),a.cat-btn:active,.back-btn:active{transform:translateY(0) scale(.965)}
+  .cat-btn:active{transform:translateY(0) scale(.982)}
+  .chip:active,.sub-btn:active,.tool-tab:active,nav a:active{transform:translateY(0) scale(.94)}
+}
+/* 涟漪波纹（JS 事件委托注入，动态按钮同样生效） */
+.fx-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(255,255,255,.5) 0%,rgba(201,164,92,.32) 45%,rgba(201,164,92,0) 72%);
+  transform:translate(-50%,-50%) scale(0);animation:fx-ripple .62s var(--fx-ease) forwards}
+@keyframes fx-ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* 选中态：平滑过渡 + 轻微弹跳 + 金色光晕 */
+@keyframes fx-pop{0%{transform:scale(.94)}55%{transform:scale(1.045)}100%{transform:scale(1)}}
+.cat-btn.active{box-shadow:0 0 0 1px var(--gold),0 0 22px -4px rgba(201,164,92,.55),0 16px 32px -16px rgba(0,0,0,.6)}
+.sub-btn.active,.chip.on,.tool-tab.on{animation:fx-pop .34s var(--fx-spring);
+  box-shadow:0 0 0 1px rgba(201,164,92,.65),0 10px 22px -10px rgba(201,164,92,.65)}
+/* 分类细分面板：高度+透明度平滑展开/收起 */
+.sub-panel{display:block;max-height:0;opacity:0;visibility:hidden;overflow:hidden;margin-top:0;
+  transform:translateY(-6px);padding-top:0;padding-bottom:0;border-width:0;
+  transition:max-height .42s var(--fx-ease),opacity .3s var(--fx-ease),transform .42s var(--fx-ease),
+    margin-top .42s var(--fx-ease),padding .42s var(--fx-ease),visibility 0s linear .42s}
+.sub-panel.open{max-height:420px;opacity:1;visibility:visible;margin-top:12px;transform:none;
+  padding-top:14px;padding-bottom:14px;border-width:1px;
+  transition:max-height .42s var(--fx-ease),opacity .32s var(--fx-ease) .05s,transform .42s var(--fx-ease),
+    margin-top .42s var(--fx-ease),padding .42s var(--fx-ease),visibility 0s}
+.sub-panel .sub-btn{opacity:0;transform:translateY(8px)}
+.sub-panel.open .sub-btn{opacity:1;transform:none;transition:opacity .3s var(--fx-ease),transform .38s var(--fx-spring),background-color .25s,color .25s,box-shadow .3s}
+.sub-panel.open .sub-btn:nth-child(2){transition-delay:.05s,.05s,0s,0s,0s}
+.sub-panel.open .sub-btn:nth-child(3){transition-delay:.1s,.1s,0s,0s,0s}
+.sub-panel.open .sub-btn:nth-child(4){transition-delay:.15s,.15s,0s,0s,0s}
+.sub-panel.open .sub-btn:active{transform:scale(.94);transition-delay:0s}
+@media(hover:hover) and (pointer:fine){.sub-panel.open .sub-btn:hover{transform:translateY(-1.5px);transition-delay:0s}
+.sub-panel.open .sub-btn:active{transform:translateY(0) scale(.94)}}
+/* 工具表单出现：淡入 + 轻微上移 */
+@keyframes fx-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+section.tool.open{animation:fx-in .42s var(--fx-ease)}
+.wm-tool.show{animation:fx-in .38s var(--fx-ease)}
+.result,.status{animation:fx-in .36s var(--fx-ease)}
+/* 打赏弹窗：遮罩淡入 + 卡片弹簧浮现，关闭同样平滑 */
+.tip-modal{display:flex;opacity:0;visibility:hidden;transition:opacity .28s var(--fx-ease),visibility 0s linear .28s}
+.tip-modal.open{opacity:1;visibility:visible;transition:opacity .28s var(--fx-ease),visibility 0s}
+.tip-box{transform:translateY(18px) scale(.95);opacity:0;
+  transition:transform .42s var(--fx-spring),opacity .3s var(--fx-ease)}
+.tip-modal.open .tip-box{transform:none;opacity:1}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .sub-panel{transition:none!important}
+  .fx-ripple{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -504,5 +573,26 @@ function shareSite(){
 }
 </script>
 <script data-goatcounter="https://huarongchengshizhu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<script>
+/* v3 按钮涟漪：事件委托，动态生成的按钮（方案卡等）同样生效 */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.addEventListener('pointerdown',function(e){
+    var el=e.target.closest?e.target.closest('button,a.cat-btn,.back-btn,nav a,.actions a'):null;
+    if(!el||el.disabled)return;
+    var r=el.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    var d=Math.max(r.width,r.height)*2.2;
+    var s=document.createElement('span');
+    s.className='fx-ripple';
+    s.style.width=s.style.height=d+'px';
+    s.style.left=((e.clientX||r.left+r.width/2)-r.left)+'px';
+    s.style.top=((e.clientY||r.top+r.height/2)-r.top)+'px';
+    el.appendChild(s);
+    setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},680);
+  },{passive:true});
+})();
+</script>
 </body>
 </html>
