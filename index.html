@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>实用工具箱 - 工资个税、房贷、BMI、电费计算器</title>
-<meta name="description" content="免费在线实用工具箱：工资个税计算器、房贷计算器（等额本息/等额本金）、BMI计算器、电费计算器、日期天数计算、单位换算。无需注册，打开即用。">
-<meta name="keywords" content="工资计算器,个税计算器,房贷计算器,BMI计算器,电费计算器,在线工具">
+<title>实用工具箱 - 证件加水印、裁员赔偿、工资个税、房贷计算器</title>
+<meta name="description" content="免费在线实用工具箱：证件/PDF加水印（文件不上传）、PDF合并拆分、剪辑音频挑选、裁员赔偿N+1、加班费、年假折算、工资个税、房贷、BMI、电费、日期天数、单位换算。无需注册，打开即用。">
+<meta name="keywords" content="证件加水印,PDF加水印,裁员赔偿计算器,N+1,加班费计算器,工资计算器,个税计算器,房贷计算器,BMI计算器,电费计算器,在线工具">
 <style>
   :root{
     --bg:#f6f7f9; --card:#ffffff; --text:#1a1d21; --muted:#6b7280;
@@ -65,15 +65,265 @@
 .tip-box img{max-width:260px;width:100%;border-radius:12px;margin:14px auto 8px;display:block}
 .tip-close{position:absolute;top:10px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:#9aa3ad}
 .ad-slot{border:1.5px dashed var(--border,#e5e7eb);border-radius:14px;padding:18px;text-align:center;color:var(--muted,#9aa3ad);font-size:13px;margin:14px 0;background:transparent}
+
+  /* ===== 改版：分类按钮 + 滚动分屏 ===== */
+  header.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px 20px;}
+  header.hero h1{font-size:30px;}
+  .hero-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .share-btn{width:auto;margin-top:14px;background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.65);padding:8px 20px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;}
+  .cat-wrap{width:100%;max-width:640px;margin-top:22px;text-align:left;}
+  .cat-tip{color:#fff;opacity:.92;font-size:14px;text-align:center;margin-bottom:12px;}
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .cat-btn{display:block;width:100%;margin:0;padding:16px 14px;background:rgba(255,255,255,.96);color:#1a1d21;border:none;border-radius:16px;font-size:17px;font-weight:700;text-align:left;cursor:pointer;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.16);line-height:1.35;}
+  .cat-btn small{display:block;font-size:12.5px;font-weight:400;color:#6b7280;margin-top:4px;line-height:1.45;}
+  .cat-btn.wide-cat{grid-column:1/-1;}
+  .cat-btn:hover{background:#fff;transform:translateY(-1px);}
+  .cat-btn.active{outline:3px solid #fbbf24;outline-offset:2px;}
+  .sub-panel{display:none;margin-top:12px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);border-radius:16px;padding:14px;}
+  .sub-panel.open{display:block;}
+  .sub-panel .sub-tip{color:#fff;font-size:13.5px;margin-bottom:10px;}
+  .sub-grid{display:flex;flex-wrap:wrap;gap:10px;}
+  .sub-btn{width:auto;margin:0;padding:11px 18px;background:#fff;color:#1d4ed8;border:none;border-radius:999px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.14);}
+  .sub-btn:hover{background:#eff6ff;}
+  .sub-btn.active{background:#fbbf24;color:#1a1d21;}
+  .scroll-hint{margin-top:20px;color:#fff;opacity:.85;font-size:13px;text-align:center;animation:hint-bounce 1.8s ease-in-out infinite;}
+  @keyframes hint-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+  .ad-screen{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px 16px;}
+  .ad-inner{width:100%;max-width:860px;text-align:center;}
+  .ad-inner h2{font-size:26px;margin-bottom:8px;}
+  .ad-inner p{color:var(--muted);font-size:14.5px;margin-bottom:18px;}
+  .ad-slot-big{border:2.5px dashed var(--border);border-radius:20px;min-height:46svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);background:var(--card);padding:28px 20px;}
+  .ad-slot-big .ad-word{font-size:40px;font-weight:800;letter-spacing:.35em;text-indent:.35em;color:var(--muted);}
+  .ad-slot-big .ad-sub{font-size:14px;}
+  section.tool{display:none;grid-column:1/-1;width:100%;max-width:640px;margin:0 auto;}
+  section.tool.open{display:block;}
+  .tools-hint{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14.5px;padding:8px 4px;}
+  @media(max-width:480px){
+    header.hero h1{font-size:26px;}
+    .cat-btn{font-size:16px;padding:14px 12px;}
+    .ad-slot-big .ad-word{font-size:30px;}
+  }
+
+/* ===== Premium visual upgrade (shared across pages) ===== */
+:root{
+  --bg:#f5f5f4; --card:#ffffff; --text:#1c1917; --muted:#78716c;
+  --accent:#1e40af; --accent-dark:#172f7d; --accent2:#334155;
+  --border:#e7e5e4; --result-bg:#eef2ff; --soft:#eef2ff; --radius:18px;
+  --shadow-sm:0 1px 2px rgba(28,25,23,.05),0 1px 3px rgba(28,25,23,.04);
+  --shadow-md:0 2px 4px rgba(28,25,23,.05),0 16px 36px -16px rgba(28,25,23,.16);
+  --shadow-lg:0 24px 56px -20px rgba(15,23,42,.35);
+  --gold:#c9a45c; --nav-bg:rgba(255,255,255,.78);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0b0c0f; --card:#14161b; --text:#eceef1; --muted:#9aa1ad;
+    --accent:#8fb0ff; --accent-dark:#a9c2ff; --accent2:#94a3b8;
+    --border:rgba(255,255,255,.09); --result-bg:#121a2e; --soft:#171d2e;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+    --shadow-md:0 2px 4px rgba(0,0,0,.35),0 18px 38px -18px rgba(0,0,0,.65);
+    --shadow-lg:0 28px 60px -22px rgba(0,0,0,.8);
+    --nav-bg:rgba(16,18,23,.78); }
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:.01em}
+::selection{background:rgba(30,64,175,.18)}
+
+/* Header: deep ink with soft ambient glow, no candy gradient */
+header{background:
+  radial-gradient(720px 340px at 18% -10%,rgba(99,102,241,.38),transparent 62%),
+  radial-gradient(640px 320px at 86% 0%,rgba(201,164,92,.20),transparent 60%),
+  linear-gradient(165deg,#0b1220 0%,#131c30 52%,#1b2440 100%);
+  color:#f5f6f8;padding:52px 20px 40px}
+header h1{font-weight:750;letter-spacing:-.02em;line-height:1.2}
+header p{color:rgba(238,241,247,.72);font-size:14.5px;letter-spacing:.02em}
+header.hero{padding:36px 16px 26px}
+header.hero h1{font-size:34px}
+.cat-tip{color:rgba(238,241,247,.66)!important;font-size:13.5px;letter-spacing:.06em}
+
+/* Glass category buttons */
+.cat-btn{background:rgba(255,255,255,.07);color:#f5f6f8;border:1px solid rgba(255,255,255,.14);
+  border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 30px -16px rgba(0,0,0,.55);
+  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  transition:transform .22s ease,background .22s ease,border-color .22s ease}
+.cat-btn small{color:rgba(238,241,247,.58)}
+.cat-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.30);transform:translateY(-2px)}
+.cat-btn:active{transform:translateY(0) scale(.99)}
+.cat-btn.active{outline:none;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 16px 32px -16px rgba(0,0,0,.6)}
+.sub-panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;
+  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+.sub-panel .sub-tip{color:rgba(238,241,247,.78)}
+.sub-btn{background:rgba(255,255,255,.94);color:#17233f;box-shadow:0 8px 20px -10px rgba(0,0,0,.5);
+  transition:transform .18s ease,background .18s ease}
+.sub-btn:hover{background:#fff;transform:translateY(-1px)}
+.sub-btn.active{background:var(--gold);color:#1c1917}
+.scroll-hint{color:rgba(238,241,247,.55);letter-spacing:.14em;font-size:12px}
+
+/* Tip / share buttons */
+.tip-btn{background:rgba(255,255,255,.96);color:#17233f;padding:9px 22px;font-weight:650;
+  box-shadow:0 10px 24px -12px rgba(0,0,0,.55);transition:transform .18s ease,box-shadow .18s ease}
+.tip-btn:hover{transform:translateY(-1px);box-shadow:0 14px 28px -12px rgba(0,0,0,.6)}
+.share-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#f5f6f8;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:650;transition:background .18s ease,transform .18s ease}
+.share-btn:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+
+/* Sticky nav: frosted glass */
+nav{background:var(--nav-bg);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+  border-bottom:1px solid var(--border);padding:10px 12px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{font-size:13.5px;color:var(--muted);transition:color .18s ease,background .18s ease}
+nav a:hover{background:var(--result-bg);color:var(--accent)}
+
+/* Cards & sections */
+section,.level,.card,.sources,.privacy{border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+section{padding:26px 24px}
+section h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+section .desc{line-height:1.65}
+.card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.card h4{letter-spacing:-.01em}
+.card .path{color:var(--gold);letter-spacing:.08em;text-transform:none}
+.level h3{font-weight:650;letter-spacing:.01em}
+main{gap:18px}
+
+/* Inputs */
+input,select,.searchbar input{background:var(--card);border-radius:12px;transition:border-color .18s ease,box-shadow .18s ease}
+input:focus,select:focus,.searchbar input:focus{border-color:var(--accent);
+  box-shadow:0 0 0 3.5px var(--result-bg)}
+label{font-size:13.5px;color:var(--muted);font-weight:550}
+
+/* Primary buttons */
+button{background:linear-gradient(180deg,#24479f,#1e40af);border-radius:12px;font-weight:650;letter-spacing:.02em;
+  box-shadow:0 12px 24px -12px rgba(30,64,175,.55);transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+button:hover{background:linear-gradient(180deg,#24479f,#1e40af);filter:brightness(1.08);transform:translateY(-1px)}
+button:active{transform:scale(.99)}
+@media (prefers-color-scheme: dark){
+  button{background:linear-gradient(180deg,#3d5fb8,#2c4a9e);color:#fff;box-shadow:0 12px 26px -12px rgba(61,95,184,.6)}
+  button:hover{background:linear-gradient(180deg,#3d5fb8,#2c4a9e)}
+}
+.cat-btn,.sub-btn,.tip-btn,.share-btn,.chip,.toolbar button,.actions a,.actions button{box-shadow:none}
+.cat-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 30px -16px rgba(0,0,0,.55)}
+.sub-btn{box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+.tip-btn{box-shadow:0 10px 24px -12px rgba(0,0,0,.55)}
+
+/* Results & status */
+.result{border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.result .big{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.status{border:1px solid var(--border);border-radius:14px}
+.kw{border:1px solid var(--border);border-radius:12px}
+.privacy{line-height:1.7}
+
+/* Chips */
+.chip{transition:border-color .16s ease,background .16s ease,color .16s ease,transform .16s ease}
+.chip:hover{transform:translateY(-1px)}
+.chip.on{background:#17233f;border-color:#17233f;color:#fff}
+@media (prefers-color-scheme: dark){.chip.on{background:#e8ecf4;border-color:#e8ecf4;color:#14161b}}
+.toolbar button{transition:border-color .16s ease,transform .16s ease}
+.toolbar button:hover{transform:translateY(-1px)}
+.actions a,.actions button{border-radius:12px;transition:transform .16s ease,filter .16s ease}
+.actions a:hover,.actions button:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.actions a.main{background:linear-gradient(180deg,#24479f,#1e40af);border-color:transparent}
+.actions a.alt{background:linear-gradient(180deg,#3b4a63,#2b3850);border-color:transparent;color:#fff}
+.searchbar button{border-radius:12px;padding:0 20px}
+
+/* Ad screen: formal media-kit feel */
+.ad-screen{background:
+  radial-gradient(680px 360px at 50% 8%,var(--result-bg),transparent 65%),var(--bg)}
+.ad-inner h2{font-size:24px;font-weight:720;letter-spacing:.04em}
+.ad-inner p{letter-spacing:.02em}
+.ad-slot,.ad-slot-big{border:1px dashed var(--border);border:1px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:20px;
+  background:
+    radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--muted) 16%,transparent) 1px,transparent 0) 0 0/22px 22px,
+    var(--card);
+  box-shadow:var(--shadow-sm)}
+.ad-slot-big .ad-word{font-size:34px;font-weight:700;letter-spacing:.5em;text-indent:.5em;color:var(--muted);opacity:.75}
+.ad-slot-big .ad-sub{letter-spacing:.08em;font-size:13px}
+.ad-screen .scroll-hint{color:var(--muted)}
+
+/* Tip modal */
+.tip-modal{background:rgba(9,11,16,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tip-box{border-radius:24px;padding:28px 24px;box-shadow:var(--shadow-lg)}
+.tip-box img{border-radius:16px}
+.toast{background:rgba(20,22,27,.92);backdrop-filter:blur(8px);box-shadow:var(--shadow-md)}
+footer{letter-spacing:.03em;font-size:12.5px}
+#img-preview{border-radius:14px;box-shadow:var(--shadow-sm)}
+input[type=color]{border-radius:12px}
+input[type=range]{accent-color:var(--accent)}
+
+@media(max-width:480px){
+  header{padding:42px 18px 34px}
+  header.hero{padding:30px 14px 22px}
+  header.hero h1{font-size:29px}
+  section{padding:22px 18px}
+  .cat-btn{padding:15px 13px;border-radius:16px}
+  .ad-slot-big .ad-word{font-size:26px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .scroll-hint{animation:none}
+  *{transition:none!important}
+}
 </style>
 </head>
 <body>
-<header>
+<header class="hero">
   <h1>🧰 实用工具箱</h1>
-  <p>工资个税 · 房贷 · BMI · 电费 · 日期 · 单位换算，免费打开即用</p>
+  <p>证件加水印 · 裁员赔偿 · 工资个税 · 房贷 · 剪辑选歌，免费打开即用</p>
+  <div class="hero-btns">
+    <button class="tip-btn" onclick="openTip()">☕ 打赏作者</button>
+    <button class="share-btn" onclick="shareSite()">🔗 分享给朋友</button>
+  </div>
 
-  <button class="tip-btn" onclick="openTip()">☕ 打赏作者</button>
+  <div class="cat-wrap">
+    <p class="cat-tip">👇 先选一个大类，再选具体工具</p>
+    <div class="cat-grid">
+      <a class="cat-btn wide-cat" href="watermark.html">🛡️ 证件与 PDF<small>身份证加“仅供XX使用”水印 · PDF 加水印/合并/拆分 · 图片转 PDF，文件不上传</small></a>
+      <a class="cat-btn" href="audio.html">🎵 剪辑选歌<small>按用途→情绪→风格选 BGM</small></a>
+      <button type="button" class="cat-btn" data-cat="worker" aria-expanded="false" onclick="toggleCategory('worker',this)">⚖️ 打工人维权<small>裁员赔偿 · 加班费 · 年假</small></button>
+      <button type="button" class="cat-btn" data-cat="money" aria-expanded="false" onclick="toggleCategory('money',this)">💰 工资与房贷<small>工资个税 · 房贷月供</small></button>
+      <button type="button" class="cat-btn" data-cat="life" aria-expanded="false" onclick="toggleCategory('life',this)">🏠 生活计算<small>电费 · BMI · 日期 · 单位换算</small></button>
+    </div>
+
+    <div class="sub-panel" id="panel-worker">
+      <p class="sub-tip">⚖️ 打工人维权 — 你要算哪一个？</p>
+      <div class="sub-grid">
+        <button type="button" class="sub-btn" data-tool="layoff" onclick="openTool('layoff')">裁员赔偿 N/N+1/2N</button>
+        <button type="button" class="sub-btn" data-tool="overtime" onclick="openTool('overtime')">加班费</button>
+        <button type="button" class="sub-btn" data-tool="leave" onclick="openTool('leave')">年假折算</button>
+      </div>
+    </div>
+    <div class="sub-panel" id="panel-money">
+      <p class="sub-tip">💰 工资与房贷 — 你要算哪一个？</p>
+      <div class="sub-grid">
+        <button type="button" class="sub-btn" data-tool="salary" onclick="openTool('salary')">工资个税</button>
+        <button type="button" class="sub-btn" data-tool="loan" onclick="openTool('loan')">房贷月供</button>
+      </div>
+    </div>
+    <div class="sub-panel" id="panel-life">
+      <p class="sub-tip">🏠 生活计算 — 你要算哪一个？</p>
+      <div class="sub-grid">
+        <button type="button" class="sub-btn" data-tool="electric" onclick="openTool('electric')">电费</button>
+        <button type="button" class="sub-btn" data-tool="bmi" onclick="openTool('bmi')">BMI</button>
+        <button type="button" class="sub-btn" data-tool="date" onclick="openTool('date')">日期天数</button>
+        <button type="button" class="sub-btn" data-tool="unit" onclick="openTool('unit')">单位换算</button>
+      </div>
+    </div>
+  </div>
+  <p class="scroll-hint">向下滑动 ↓</p>
 </header>
+
+<!-- 第二屏：广告位 -->
+<div class="ad-screen">
+  <div class="ad-inner">
+    <h2>📣 广告位招租</h2>
+    <p>这里是本站的广告位，接入广告联盟后在此展示；商务合作也欢迎联系作者。</p>
+    <div class="ad-slot ad-slot-big" id="ad-slot">
+      <div class="ad-word">广告位</div>
+      <div class="ad-sub">广告位预留 · 接入广告联盟后在此展示</div>
+      <div class="ad-sub">商务合作 / 广告投放，请联系作者</div>
+    </div>
+    <p class="scroll-hint" style="color:var(--muted)">工具在下面，继续向下滑动 ↓</p>
+  </div>
+</div>
 <nav>
   <a href="audio.html">🎵 音频挑选</a>
   <a href="watermark.html">🛡️ 证件加水印</a>
@@ -88,22 +338,13 @@
   <a href="#unit">单位换算</a>
 </nav>
 <main>
-
-  <section class="wide" id="audio-entry">
-    <h2>🎵 剪辑音频挑选工具</h2>
-    <p class="desc">宣传片、婚礼、快剪等 12 大用途，震撼、温柔、热血等情绪一级一级细化，120 个选曲方案，附英文搜索词直达免费可商用曲库。</p>
-    <button onclick="location.href='audio.html'">打开音频挑选工具 →</button>
-  </section>
+  <p class="tools-hint" id="tools-hint">👆 回到顶部选一个大类，再选具体工具，计算器会显示在这里</p>
 
 
 
-  <section class="wide" id="watermark-entry">
-    <h2>🛡️ 证件/PDF加水印 + 本地PDF工具</h2>
-    <p class="desc">租房、入职交身份证复印件怕被盗用？先加“仅供XX使用”水印。还能给 PDF 加水印、合并、拆分、图片转 PDF——文件只在你的浏览器里处理，不上传服务器。</p>
-    <button onclick="location.href='watermark.html'">打开加水印工具 →</button>
-  </section>
 
-  <section id="layoff">
+
+  <section class="tool" id="layoff" data-cat="worker">
     <h2>⚖️ 裁员赔偿计算器（N / N+1 / 2N）</h2>
     <p class="desc">被裁、被劝退先算清自己应得多少。N=工作年限（满6个月按1年，不满6个月按0.5年），月工资为离职前12个月平均工资。结果为估算，具体以劳动合同法及当地规定为准。</p>
     <label>入职日期</label>
@@ -116,7 +357,7 @@
     <div class="result" id="lay-result"></div>
   </section>
 
-  <section id="overtime">
+  <section class="tool" id="overtime" data-cat="worker">
     <h2>⏰ 加班费计算器</h2>
     <p class="desc">工作日1.5倍、休息日2倍、法定节假日3倍。月计薪天数21.75天。</p>
     <label>月工资（元）</label>
@@ -131,7 +372,7 @@
     <div class="result" id="ot-result"></div>
   </section>
 
-  <section id="leave">
+  <section class="tool" id="leave" data-cat="worker">
     <h2>🌴 年假折算计算器</h2>
     <p class="desc">未休年假折算工资：日工资×未休天数×200%（另含正常工资合计300%口径说明）。工龄1-10年5天、10-20年10天、20年以上15天。</p>
     <label>月工资（元）</label>
@@ -144,7 +385,7 @@
     <div class="result" id="lv-result"></div>
   </section>
 
-  <section id="salary">
+  <section class="tool" id="salary" data-cat="money">
     <h2>💰 工资个税计算器</h2>
     <p class="desc">按现行综合所得月度预扣率估算到手工资（起征点 5000 元/月）。</p>
     <label>税前月薪（元）</label>
@@ -164,7 +405,7 @@
     <p class="note">注：为单月估算，实际预扣按累计预扣法，年度汇算时多退少补。</p>
   </section>
 
-  <section id="loan">
+  <section class="tool" id="loan" data-cat="money">
     <h2>🏠 房贷计算器</h2>
     <p class="desc">等额本息与等额本金两种方式对比。</p>
     <div class="row">
@@ -183,7 +424,7 @@
     <div class="result" id="loan-result"></div>
   </section>
 
-  <section id="bmi">
+  <section class="tool" id="bmi" data-cat="life">
     <h2>⚖️ BMI 计算器</h2>
     <p class="desc">身体质量指数，判断体重是否在健康范围。</p>
     <div class="row">
@@ -201,7 +442,7 @@
     <p class="note">中国成人标准：&lt;18.5 偏瘦，18.5–23.9 正常，24–27.9 超重，≥28 肥胖。</p>
   </section>
 
-  <section id="electric">
+  <section class="tool" id="electric" data-cat="life">
     <h2>🔌 电费计算器</h2>
     <p class="desc">按用电量和电价估算电费，也可算单个电器耗电。</p>
     <div class="row">
@@ -228,7 +469,7 @@
     <div class="result" id="ele-result"></div>
   </section>
 
-  <section id="date">
+  <section class="tool" id="date" data-cat="life">
     <h2>📅 日期天数计算</h2>
     <p class="desc">计算两个日期之间相隔多少天。</p>
     <div class="row">
@@ -245,7 +486,7 @@
     <div class="result" id="date-result"></div>
   </section>
 
-  <section id="unit">
+  <section class="tool" id="unit" data-cat="life">
     <h2>📏 单位换算</h2>
     <p class="desc">长度、重量、面积常用单位互转。</p>
     <label>数值</label>
@@ -271,7 +512,6 @@
 
 
 
-  <div class="ad-slot wide" id="ad-slot">广告位预留 · 接入广告联盟后在此展示</div>
 
 </main>
 <footer>
@@ -443,6 +683,50 @@ function calcLeave(){
 }
 </script>
 
+
+<script>
+/* 分类按钮 -> 细分选择 -> 显示对应工具 */
+var TOOL_CATS={layoff:'worker',overtime:'worker',leave:'worker',salary:'money',loan:'money',bmi:'life',electric:'life',date:'life',unit:'life'};
+function toggleCategory(cat,btn){
+  var panel=document.getElementById('panel-'+cat);
+  var willOpen=!panel.classList.contains('open');
+  document.querySelectorAll('.sub-panel').forEach(function(p){p.classList.remove('open');});
+  document.querySelectorAll('.cat-btn[data-cat]').forEach(function(b){b.classList.remove('active');b.setAttribute('aria-expanded','false');});
+  if(willOpen){
+    panel.classList.add('open');
+    if(btn){btn.classList.add('active');btn.setAttribute('aria-expanded','true');}
+  }
+}
+function openTool(id,skipScroll){
+  var sec=document.getElementById(id);
+  if(!sec||!TOOL_CATS[id])return;
+  var cat=TOOL_CATS[id];
+  var panel=document.getElementById('panel-'+cat);
+  if(panel&&!panel.classList.contains('open')){
+    toggleCategory(cat,document.querySelector('.cat-btn[data-cat="'+cat+'"]'));
+  }
+  document.querySelectorAll('section.tool').forEach(function(t){t.classList.toggle('open',t.id===id);});
+  document.querySelectorAll('.sub-btn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tool')===id);});
+  var hint=document.getElementById('tools-hint');
+  if(hint)hint.style.display='none';
+  if(history.pushState)history.pushState(null,'','#'+id);
+  if(!skipScroll)setTimeout(function(){sec.scrollIntoView({behavior:'smooth',block:'start'});},60);
+}
+function handleHash(){
+  var h=location.hash.replace('#','');
+  if(h==='audio-entry'){location.href='audio.html';return;}
+  if(h==='watermark-entry'){location.href='watermark.html';return;}
+  if(TOOL_CATS[h])openTool(h);
+}
+document.querySelectorAll('nav a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var id=a.getAttribute('href').slice(1);
+    if(TOOL_CATS[id]){e.preventDefault();openTool(id);}
+  });
+});
+window.addEventListener('hashchange',handleHash);
+handleHash();
+</script>
 <script>
 function shareSite(){
   var data={title:'实用工具箱',text:'工资个税、房贷、BMI、电费计算器 + 剪辑音频挑选工具，免费好用',url:location.href.split('#')[0]};
