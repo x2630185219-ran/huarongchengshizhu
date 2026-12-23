@@ -410,6 +410,7 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
 .switch-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px}
 .switch-row input{width:20px;height:20px;accent-color:var(--accent)}
 .exporting{pointer-events:none;opacity:.55}
+section.exporting #export-cancel-btn{pointer-events:auto}
 .note b{color:var(--text)}
 
 /* ===== v4 一屏工作台布局 ===== */
@@ -1014,15 +1015,18 @@ body.preview-collapsed .vid-stage{display:none}
 
   <section class="wide">
     <h2>📤 导出</h2>
-    <p class="desc">实时录制导出：保持本页前台，不要切后台/锁屏。支持时导出 MP4，否则 WebM。<b>手机建议用「流畅档」</b>，画面顺、不容易丢帧卡顿；高清/原画更吃性能，弱机成片可能跟着卡。</p>
+    <p class="desc">默认<b>快速导出</b>：离线逐帧编码，设备慢只是导出久一点，成片不丢帧、不卡顿，音频 AAC 高码率。旧的实时录制在弱机/WebView 里会丢帧，只作兜底。<b>手机建议用「流畅档」</b>。</p>
     <label>导出档位</label>
     <div class="export-profile-grid" id="export-profile-grid">
       <button type="button" class="export-profile on" data-export-profile="smooth" onclick="setExportProfile('smooth',this)"><b>⚡ 流畅档（推荐）</b><span>720p · 30fps · 4Mbps<br>手机首选，成片最顺</span></button>
       <button type="button" class="export-profile" data-export-profile="hd" onclick="setExportProfile('hd',this)"><b>🎞️ 高清档</b><span>1080p · 30fps · 8Mbps<br>电脑/性能好的手机</span></button>
-      <button type="button" class="export-profile" data-export-profile="orig" onclick="setExportProfile('orig',this)"><b>💎 原画档</b><span>最高1080p · 30fps · 16Mbps<br>最吃性能，可能丢帧</span></button>
+      <button type="button" class="export-profile" data-export-profile="orig" onclick="setExportProfile('orig',this)"><b>💎 原画档</b><span>最高1080p · 30fps · 16Mbps<br>最吃性能，导出更久</span></button>
     </div>
     <p class="note" id="export-profile-note">当前：流畅档 720p/30fps。预览为省电是低清的，导出时才按档位放大画布，不影响成片清晰度档位。</p>
+    <div class="switch-row"><input type="checkbox" id="export-offline" checked><span>🚀 快速导出（离线逐帧编码，推荐）：成片不丢帧、不卡顿</span></div>
+    <p class="note" id="export-mode-note">不支持离线编码（WebCodecs）的浏览器会自动改用实时录制，需保持前台，弱机可能丢帧；关掉上面的开关可手动用实时录制。</p>
     <button type="button" id="export-btn" onclick="exportVideo()">🎬 开始导出视频</button>
+    <button type="button" id="export-cancel-btn" style="display:none" onclick="cancelOfflineExport()">✖️ 取消导出</button>
     <div class="progress-wrap" id="progress-wrap">
       <div class="progress-bar"><div id="export-progress"></div></div>
       <p class="note" id="export-note"></p>
@@ -1427,7 +1431,7 @@ function setExportProfile(name,btn){
   exportProfile=name;
   document.querySelectorAll('[data-export-profile]').forEach(function(b){b.classList.toggle('on',b.dataset.exportProfile===name);});
   var prof=EXPORT_PROFILES[name],sz=canvasSize(true);
-  if($('export-profile-note'))$('export-profile-note').textContent='当前：'+prof.label+'，导出画布约 '+sz[0]+'×'+sz[1]+' / '+prof.fps+'fps / '+(prof.bitrate/1000000)+'Mbps。'+(name==='smooth'?'手机推荐，成片最顺。':name==='hd'?'更清晰，也更吃性能。':'最吃性能，弱机可能丢帧卡顿。')+'预览是低清省电版，导出才按档位放大。';
+  if($('export-profile-note'))$('export-profile-note').textContent='当前：'+prof.label+'，导出画布约 '+sz[0]+'×'+sz[1]+' / '+prof.fps+'fps / '+(prof.bitrate/1000000)+'Mbps。'+(name==='smooth'?'手机推荐，成片最顺。':name==='hd'?'更清晰，也更吃性能。':'最吃性能，快速导出会更久。')+'预览是低清省电版，导出才按档位放大。';
 }
 function renderSettings(){
   return{fit:$('fit').value,filter:(FILTERS[$('filter').value]||'none')+gradeFilter(),
@@ -1436,7 +1440,7 @@ function renderSettings(){
     titleStroke:$('title-stroke').checked,titleColor:$('title-color').value,
     subPunct:$('sub-punct').checked,subSize:parseInt($('sub-size').value,10),subColor:$('sub-color').value,subY:subPos.y,subAlign:subPos.align};
 }
-function drawBlurBackground(ctx,c,W,H,filter){
+function drawBlurBackground(ctx,c,W,H,filter,source,sw,sh){
   /* 模糊背景先画进小离屏画布再放大：天然柔化，避免全尺寸 blur(28px) 每帧重算 */
   var scale=Math.min(1,160/Math.max(W,H));
   var bw=Math.max(2,Math.round(W*scale)),bh=Math.max(2,Math.round(H*scale));
@@ -1444,10 +1448,11 @@ function drawBlurBackground(ctx,c,W,H,filter){
   var bc=perfState.blurCanvas;
   if(bc.width!==bw||bc.height!==bh){bc.width=bw;bc.height=bh;}
   var bctx=bc.getContext('2d');
-  var s2=Math.max(bw/c.w,bh/c.h),w=c.w*s2,h=c.h*s2;
+  sw=sw||c.w;sh=sh||c.h;
+  var s2=Math.max(bw/sw,bh/sh),w=sw*s2,h=sh*s2;
   bctx.save();
   bctx.filter=(filter&&filter!=='none')?filter:'none';
-  bctx.drawImage(displayVideo(c),(bw-w)/2,(bh-h)/2,w,h);
+  bctx.drawImage(source||displayVideo(c),(bw-w)/2,(bh-h)/2,w,h);
   bctx.restore();
   ctx.save();ctx.filter='none';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(bc,-8,-8,W+16,H+16);
@@ -1458,15 +1463,16 @@ function drawClipInto(ctx,c,W,H,opts,rs){
   opts=opts||{};rs=rs||renderSettings();
   var alpha=opts.alpha==null?1:opts.alpha,dx=opts.dx||0,scale=opts.scale||1;
   if(alpha<=0||!c.ready||c.error)return;
-  var fit=rs.fit,filter=rs.filter,vid=displayVideo(c);
+  var fit=rs.fit,filter=rs.filter,vid=opts.source||displayVideo(c);
+  var sw=opts.sw||c.w,sh=opts.sh||c.h;
   ctx.save();ctx.globalAlpha=alpha;
   ctx.translate(W/2+dx,H/2);ctx.scale(scale,scale);ctx.translate(-W/2,-H/2);
   function rect(mode){
-    var sc=mode==='cover'?Math.max(W/c.w,H/c.h):Math.min(W/c.w,H/c.h);
-    var w=c.w*sc,h=c.h*sc;return[(W-w)/2,(H-h)/2,w,h];
+    var sc=mode==='cover'?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh);
+    var w=sw*sc,h=sh*sc;return[(W-w)/2,(H-h)/2,w,h];
   }
   if(fit==='blur'){
-    drawBlurBackground(ctx,c,W,H,filter);
+    drawBlurBackground(ctx,c,W,H,filter,vid,sw,sh);
     var f=rect('contain');
     if(filter&&filter!=='none')ctx.filter=filter;
     ctx.drawImage(vid,f[0],f[1],f[2],f[3]);
@@ -1549,6 +1555,28 @@ function activeAt(t){
   });
   return act;
 }
+function drawComposite(ctx,W,H,t,rs,sourceFor){
+  ctx.save();ctx.filter='none';ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.restore();
+  var act=activeAt(t);
+  function drawAct(a,opts){
+    opts=opts||{};
+    if(sourceFor){var s=sourceFor(a);if(s){opts.source=s.source;opts.sw=s.w;opts.sh=s.h;}}
+    drawClipInto(ctx,a.clip,W,H,opts,rs);
+  }
+  if(act.length===1)drawAct(act[0],{});
+  else if(act.length>=2){
+    var prev=act[0],next=act[1],tr=transitions[prev.index]||{type:'none',dur:0};
+    var p=tr.dur?Math.max(0,Math.min(1,next.local/tr.dur)):1;
+    if(tr.type==='slide'){drawAct(prev,{dx:-p*W});drawAct(next,{dx:(1-p)*W});}
+    else if(tr.type==='zoom'){drawAct(prev,{scale:1+.16*p,alpha:1-p*.55});drawAct(next,{scale:.86+.14*p,alpha:p});}
+    else if(tr.type==='flash'){drawAct(prev,{});drawAct(next,{alpha:p});
+      ctx.save();ctx.fillStyle='rgba(255,255,255,'+(Math.sin(p*Math.PI)*.88)+')';ctx.fillRect(0,0,W,H);ctx.restore();}
+    else{drawAct(prev,{});drawAct(next,{alpha:p});}
+  }
+  drawTitle(ctx,W,H,act.map(function(a){return a.clip.id;}),rs);
+  drawSubtitles(ctx,W,H,t,rs);
+  return act;
+}
 function drawFrame(){
   var cv=$('preview-canvas');if(!clips.length)return;
   if(!playState.exporting&&(document.hidden||document.body.classList.contains('preview-collapsed')))return;
@@ -1562,20 +1590,7 @@ function drawFrame(){
     perfState.lastStaticKey=key;
   }
   var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
-  ctx.save();ctx.filter='none';ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.restore();
-  var act=activeAt(t);
-  if(act.length===1)drawClipInto(ctx,act[0].clip,W,H,{},rs);
-  else if(act.length>=2){
-    var prev=act[0],next=act[1],tr=transitions[prev.index]||{type:'none',dur:0};
-    var p=tr.dur?Math.max(0,Math.min(1,next.local/tr.dur)):1;
-    if(tr.type==='slide'){drawClipInto(ctx,prev.clip,W,H,{dx:-p*W},rs);drawClipInto(ctx,next.clip,W,H,{dx:(1-p)*W},rs);}
-    else if(tr.type==='zoom'){drawClipInto(ctx,prev.clip,W,H,{scale:1+.16*p,alpha:1-p*.55},rs);drawClipInto(ctx,next.clip,W,H,{scale:.86+.14*p,alpha:p},rs);}
-    else if(tr.type==='flash'){drawClipInto(ctx,prev.clip,W,H,{},rs);drawClipInto(ctx,next.clip,W,H,{alpha:p},rs);
-      ctx.save();ctx.fillStyle='rgba(255,255,255,'+(Math.sin(p*Math.PI)*.88)+')';ctx.fillRect(0,0,W,H);ctx.restore();}
-    else{drawClipInto(ctx,prev.clip,W,H,{},rs);drawClipInto(ctx,next.clip,W,H,{alpha:p},rs);}
-  }
-  drawTitle(ctx,W,H,act.map(function(a){return a.clip.id;}),rs);
-  drawSubtitles(ctx,W,H,t,rs);
+  drawComposite(ctx,W,H,t,rs,null);
   var total=totalDuration();
   var label=fmt(t)+' / '+fmt(total)+' 秒';
   if($('time-label').textContent!==label)$('time-label').textContent=label;
@@ -1675,7 +1690,7 @@ function setBgm(file){
   clearSynthBgm(true);
   if(bgm.audio)bgm.audio.pause();
   if(bgm.url)URL.revokeObjectURL(bgm.url);
-  bgm.url=URL.createObjectURL(file);bgm.name=file.name;bgm.userChosen=true;
+  bgm.url=URL.createObjectURL(file);bgm.name=file.name;bgm.file=file;bgm.userChosen=true;
   bgm.audio=new Audio(bgm.url);bgm.audio.loop=true;bgm.audio.preload='auto';bgm.source=null;bgm.gain=null;
   if(audioCtx)connectBgmAudio();
   applyVolumes();updateMusicUI();
@@ -2347,7 +2362,7 @@ var synthBgm={style:'',gain:null,timer:0,step:0,nextTime:0,playing:false};
 function setSynthBgm(style,btn,userChosen){
   ensureAudio();
   if(btn||userChosen)bgm.userChosen=true;
-  if(bgm.audio&&(style||btn||userChosen)){bgm.audio.pause();bgm.audio=null;bgm.name='';}
+  if(bgm.audio&&(style||btn||userChosen)){bgm.audio.pause();bgm.audio=null;bgm.name='';bgm.file=null;}
   var changed=synthBgm.style!==(style||'');
   if(changed)stopSynth();
   synthBgm.style=style||'';
@@ -2407,11 +2422,11 @@ function pickMime(){
   for(var i=0;i<candidates.length;i++){if(MediaRecorder.isTypeSupported(candidates[i]))return candidates[i];}
   return '';
 }
-function updateExportProgress(p){
+function updateExportProgress(p,label){
   $('export-progress').style.width=Math.round(p*100)+'%';
-  $('export-note').textContent='导出中 '+Math.round(p*100)+'% · 实时录制，请保持本页在前台，不要切后台/锁屏…';
+  $('export-note').textContent=label!=null?label:('导出中 '+Math.round(p*100)+'% · 实时录制，请保持本页在前台，不要切后台/锁屏…');
 }
-function exportVideo(){
+function exportVideoRealtime(prefix){
   if(playState.exporting)return;
   if(!clips.length){setStatus('export-status','先导入视频片段。','err');return;}
   if(clips.some(function(c){return c.error;})){setStatus('export-status','有片段浏览器无法解码，请先删除或转成 MP4 再导出。','err');return;}
@@ -2427,7 +2442,7 @@ function exportVideo(){
   if(exportDest)exportDest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);});
   recordChunks=[];recordMime=mime;
   try{
-    recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:prof.bitrate,audioBitsPerSecond:128000});
+    recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:prof.bitrate,audioBitsPerSecond:192000});
   }catch(e){recorder=new MediaRecorder(stream);}
   recorder.ondataavailable=function(e){if(e.data&&e.data.size)recordChunks.push(e.data);};
   recorder.onstop=function(){
@@ -2443,7 +2458,7 @@ function exportVideo(){
   document.querySelectorAll('main section').forEach(function(s){s.classList.add('exporting');});var fb=$('flowbar');if(fb)fb.classList.add('exporting');
   $('export-btn').disabled=true;$('export-btn').textContent='⏳ 导出中…';
   $('progress-wrap').style.display='block';updateExportProgress(0);
-  setStatus('export-status','开始实时录制（'+prof.label+' '+exportSize[0]+'×'+exportSize[1]+'，用原片导出），时长约 '+fmt(totalDuration())+' 秒。导出期间不要切后台/锁屏。','');
+  setStatus('export-status',(prefix?prefix+' ':'')+'开始实时录制（'+prof.label+' '+exportSize[0]+'×'+exportSize[1]+'，用原片导出），时长约 '+fmt(totalDuration())+' 秒。导出期间不要切后台/锁屏。','');
   recorder.start(250);
   startPlayback(0);
 }
@@ -2461,6 +2476,275 @@ function downloadBlob(blob,name){
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
   document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+}
+
+/* ---------- 🚀 离线快速导出：逐帧编码（Mediabunny CanvasSource + OfflineAudioContext 混音） ----------
+   实时录制在 WebView/弱机上画不过来就丢帧、音频重采样，成片卡顿有损。
+   离线导出按固定帧率逐帧渲染合成画面编码 H.264，音频离线混音编码 AAC：
+   设备慢只是导出久一点，成片帧率/时间戳恒定、不丢帧。失败自动回退实时录制。 */
+var offlineExportState={active:false,cancelled:false,output:null};
+function offlineFrameCount(total,fps){return Math.max(1,Math.ceil(total*fps-1e-6));}
+function sourceTimeForClip(c,local){
+  var t=c.start+Math.max(0,local)*c.speed;
+  var hi=Math.max(c.start,c.end-0.001);
+  return Math.max(c.start,Math.min(hi,t));
+}
+function setExportLock(on,btnText){
+  document.querySelectorAll('main section').forEach(function(s){s.classList.toggle('exporting',!!on);});
+  var fb=$('flowbar');if(fb)fb.classList.toggle('exporting',!!on);
+  var btn=$('export-btn');if(btn){btn.disabled=!!on;btn.textContent=on?(btnText||'⏳ 导出中…'):'🎬 开始导出视频';}
+  var cancel=$('export-cancel-btn');
+  if(cancel)cancel.style.display=(on&&offlineExportState.active)?'block':'none';
+}
+function cancelOfflineExport(){
+  if(!offlineExportState.active)return;
+  offlineExportState.cancelled=true;
+  setStatus('export-status','✕ 正在取消快速导出…','');
+  if(offlineExportState.output){try{var p=offlineExportState.output.cancel();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+}
+function throwIfOfflineCancelled(){
+  if(offlineExportState.cancelled)throw new Error('cancelled');
+}
+/* 单片段顺序解码取帧：CanvasSink 迭代器只向前推进，不逐帧 seek */
+function makeFrameProvider(lib,c,exportLong){
+  var scale=Math.min(1,exportLong/Math.max(1,c.w,c.h));
+  var sinkW=Math.max(2,Math.round(c.w*scale/2)*2),sinkH=Math.max(2,Math.round(c.h*scale/2)*2);
+  return{
+    clip:c,current:null,next:null,done:false,iter:null,hasAudio:false,
+    init:async function(){
+      var input=new lib.Input({formats:lib.ALL_FORMATS,source:new lib.BlobSource(c.file)});
+      var track=await input.getPrimaryVideoTrack();
+      if(!track)throw new Error('「'+c.name+'」没有可解码的视频轨');
+      if(track.canDecode&&!(await track.canDecode()))throw new Error('「'+c.name+'」编码浏览器无法离线解码');
+      try{this.hasAudio=!!(await input.getPrimaryAudioTrack());}catch(e){this.hasAudio=false;}
+      var sink=new lib.CanvasSink(track,{width:sinkW,height:sinkH,fit:'contain',poolSize:3});
+      this.iter=sink.canvases(Math.max(0,c.start-2),c.end+0.05);
+    },
+    advance:async function(desired){
+      while(true){
+        if(this.next&&this.next.timestamp>desired+0.0001)break;
+        if(this.next)this.current=this.next;
+        if(this.done)break;
+        var step=await this.iter.next();
+        if(step.done){this.done=true;this.next=null;break;}
+        this.next=step.value;
+      }
+      if(!this.current)this.current=this.next;
+      if(!this.current)throw new Error('「'+c.name+'」取不到画面帧');
+      return this.current;
+    },
+    close:function(){if(this.iter&&this.iter.return){try{this.iter.return();}catch(e){}}}
+  };
+}
+function decodeAudioFile(file){
+  return file.arrayBuffer().then(function(buf){
+    var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    var ctx=new OAC(1,1,48000);
+    return new Promise(function(resolve,reject){
+      var p;
+      try{p=ctx.decodeAudioData(buf,resolve,reject);}catch(e){reject(e);return;}
+      if(p&&p.then)p.then(resolve,reject);
+    });
+  });
+}
+function synthNoteOffline(ctx,dest,freq,time,dur,wave,vol){
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=wave;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,time);
+  g.gain.linearRampToValueAtTime(vol,time+Math.min(0.08,dur*0.2));
+  g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+  o.connect(g);g.connect(dest);
+  o.start(time);o.stop(time+dur+0.05);
+}
+async function renderOfflineAudio(total,providers){
+  var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  var sr=48000,len=Math.max(1,Math.ceil(total*sr));
+  var ctx=new OAC(2,len,sr);
+  var origVol=$('orig-mute').checked?0:($('orig-vol').value/100);
+  var bgmVol=$('bgm-vol').value/100;
+  var offs=clipOffsets(),decodeCache={};
+  if(origVol>0){
+    for(var i=0;i<clips.length;i++){
+      throwIfOfflineCancelled();
+      var c=clips[i];
+      if(providers[i]&&!providers[i].hasAudio)continue; /* 本来就没音轨，跳过 */
+      if(!decodeCache[c.url]){
+        decodeCache[c.url]=decodeAudioFile(c.file).catch(function(){return null;});
+      }
+      var buf=await decodeCache[c.url];
+      if(!buf)throw new Error('「'+c.name+'」原声离线解码失败');
+      var src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=c.speed;
+      var g=ctx.createGain();g.gain.value=origVol;
+      src.connect(g);g.connect(ctx.destination);
+      src.start(Math.max(0,offs[i]),c.start);
+      src.stop(Math.min(total,offs[i]+clipEff(c)));
+    }
+  }
+  if(bgmVol>0&&bgm.audio){
+    throwIfOfflineCancelled();
+    var bgmBuf=null;
+    try{bgmBuf=await decodeAudioFile(bgm.file||await (await fetch(bgm.url)).blob());}catch(e){bgmBuf=null;}
+    if(!bgmBuf)throw new Error('上传音乐离线解码失败');
+    var bs=ctx.createBufferSource();bs.buffer=bgmBuf;bs.loop=true;
+    var bg=ctx.createGain();bg.gain.value=bgmVol;
+    bs.connect(bg);bg.connect(ctx.destination);
+    bs.start(0);bs.stop(total);
+  }else if(bgmVol>0&&synthBgm.style){
+    var st=SYNTH_STYLES[synthBgm.style],beat=60/st.bpm;
+    var master=ctx.createGain();master.gain.value=bgmVol*0.9;master.connect(ctx.destination);
+    var step=0,t=0.06;
+    while(t<total){
+      var bar=Math.floor(step/4)%st.chords.length,sub=step%4,chord=st.chords[bar];
+      if(sub===0){
+        chord.forEach(function(f){synthNoteOffline(ctx,master,f,t,beat*4.2,st.wave,st.arp?0.05:0.09);});
+        synthNoteOffline(ctx,master,chord[0]/2,t,beat*4,'sine',0.10);
+      }
+      if(st.arp)synthNoteOffline(ctx,master,chord[sub%chord.length]*2,t,beat*1.1,'sine',0.055);
+      if(st.bass&&sub%2===0)synthNoteOffline(ctx,master,chord[0]/2,t,beat*0.9,'triangle',0.12);
+      t+=beat;step++;
+    }
+  }
+  throwIfOfflineCancelled();
+  return ctx.startRendering();
+}
+function sliceAudioBuffer(buffer,startSec,durSec){
+  var sr=buffer.sampleRate;
+  var start=Math.floor(startSec*sr),len=Math.min(buffer.length-start,Math.ceil(durSec*sr));
+  if(len<=0)return null;
+  var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  var tmp=new OAC(1,1,sr);
+  var out=tmp.createBuffer(2,len,sr);
+  for(var ch=0;ch<2;ch++){
+    var srcCh=buffer.getChannelData(Math.min(ch,buffer.numberOfChannels-1));
+    out.copyToChannel(srcCh.subarray(start,start+len),ch);
+  }
+  return out;
+}
+async function exportVideoOffline(){
+  var prof=EXPORT_PROFILES[exportProfile]||EXPORT_PROFILES.smooth;
+  var size=canvasSize(true),W=size[0],H=size[1];
+  var total=totalDuration(),fps=prof.fps;
+  var totalFrames=offlineFrameCount(total,fps);
+  if(total>1800)throw new Error('视频太长（超过30分钟），离线导出内存不足');
+  if(playState.playing)pausePlayback();
+  stopMusicPreview();
+  offlineExportState.active=true;offlineExportState.cancelled=false;offlineExportState.output=null;
+  playState.exporting=true;
+  setExportLock(true,'⏳ 快速导出中…');
+  $('progress-wrap').style.display='block';
+  updateExportProgress(0,'快速导出准备中 · 加载离线编码组件（首次需联网）…');
+  setStatus('export-status','🚀 快速导出（离线逐帧编码，'+prof.label+' '+W+'×'+H+' / '+fps+'fps / '+(prof.bitrate/1000000)+'Mbps），共 '+totalFrames+' 帧。设备慢只是导出久一点，成片不丢帧。','');
+  var providers=[];
+  try{
+    var lib=await loadMediabunny();
+    throwIfOfflineCancelled();
+    if(lib.canEncodeVideo){
+      var okV=await lib.canEncodeVideo('avc',{width:W,height:H,bitrate:prof.bitrate});
+      if(!okV)throw new Error('这个浏览器不支持 H.264 离线编码');
+    }
+    if(lib.canEncodeAudio){
+      var okA=await lib.canEncodeAudio('aac',{numberOfChannels:2,sampleRate:48000,bitrate:192000});
+      if(!okA)throw new Error('这个浏览器不支持 AAC 离线编码');
+    }
+    var exportLong=Math.max(W,H);
+    for(var i=0;i<clips.length;i++){
+      throwIfOfflineCancelled();
+      updateExportProgress(0.02,'快速导出准备中 · 读取第 '+(i+1)+' / '+clips.length+' 段原片…');
+      var p=makeFrameProvider(lib,clips[i],exportLong);
+      await p.init();
+      providers.push(p);
+    }
+    updateExportProgress(0.04,'快速导出准备中 · 离线混音（原声+背景音乐）…');
+    var audioBuffer=await renderOfflineAudio(total,providers);
+    throwIfOfflineCancelled();
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var ctx=cv.getContext('2d');
+    var output=new lib.Output({
+      format:new lib.Mp4OutputFormat({fastStart:'in-memory'}),
+      target:new lib.BufferTarget()
+    });
+    offlineExportState.output=output;
+    var videoSource=new lib.CanvasSource(cv,{
+      codec:'avc',bitrate:prof.bitrate,keyFrameInterval:2,hardwareAcceleration:'prefer-hardware'
+    });
+    output.addVideoTrack(videoSource,{frameRate:fps});
+    var audioSource=new lib.AudioBufferSource({codec:'aac',bitrate:192000});
+    output.addAudioTrack(audioSource);
+    await output.start();
+    var rs=renderSettings();
+    var audioChunkSec=2,audioNext=0;
+    async function feedAudio(upto){
+      while(audioNext<total&&audioNext<upto){
+        var chunk=sliceAudioBuffer(audioBuffer,audioNext,audioChunkSec);
+        if(chunk)await audioSource.add(chunk);
+        audioNext+=audioChunkSec;
+      }
+    }
+    for(var f=0;f<totalFrames;f++){
+      throwIfOfflineCancelled();
+      var t=f/fps;
+      var act=activeAt(Math.min(t,Math.max(0,total-0.001)));
+      for(var k=0;k<act.length;k++){
+        var a=act[k];
+        await providers[a.index].advance(sourceTimeForClip(a.clip,a.local));
+      }
+      drawComposite(ctx,W,H,Math.min(t,total),rs,function(a2){
+        var cur=providers[a2.index].current;
+        return{source:cur.canvas,w:cur.canvas.width,h:cur.canvas.height};
+      });
+      await feedAudio(t+audioChunkSec);
+      var dur=Math.min(1/fps,Math.max(0.001,total-t));
+      await videoSource.add(t,dur);
+      if(f%5===0||f===totalFrames-1){
+        updateExportProgress(0.05+0.9*(f+1)/totalFrames,
+          '快速导出中 '+Math.round((f+1)/totalFrames*100)+'% · 第 '+(f+1)+' / '+totalFrames+' 帧（离线逐帧编码，不丢帧，可取消）…');
+      }
+      if(f%15===14)await yieldToBrowser(0); /* 让取消按钮/进度条有机会响应 */
+    }
+    await feedAudio(total+audioChunkSec);
+    throwIfOfflineCancelled();
+    updateExportProgress(0.97,'快速导出收尾中 · 封装 MP4…');
+    if(audioSource.close)audioSource.close();
+    if(videoSource.close)videoSource.close();
+    await output.finalize();
+    var buffer=output.target.buffer;
+    if(!buffer||!buffer.byteLength)throw new Error('封装结果为空');
+    var blob=new Blob([buffer],{type:'video/mp4'});
+    downloadBlob(blob,'轻剪辑成片.mp4');
+    updateExportProgress(1,'');
+    $('export-note').textContent='';
+    setStatus('export-status','✅ 快速导出完成（'+prof.label+' '+W+'×'+H+'，恒定 '+fps+'fps，音频 AAC 192kbps），已下载「轻剪辑成片.mp4」（'+(blob.size/1048576).toFixed(1)+' MB）。离线逐帧编码，成片不丢帧。','ok');
+  }finally{
+    providers.forEach(function(p){p.close();});
+    offlineExportState.active=false;offlineExportState.output=null;
+    playState.exporting=false;
+    setExportLock(false);
+    applyRatio();
+  }
+}
+async function exportVideo(){
+  if(playState.exporting)return;
+  if(!clips.length){setStatus('export-status','先导入视频片段。','err');return;}
+  if(clips.some(function(c){return c.error;})){setStatus('export-status','有片段浏览器无法解码，请先删除或转成 MP4 再导出。','err');return;}
+  var useOffline=$('export-offline')&&$('export-offline').checked;
+  if(!useOffline){exportVideoRealtime();return;}
+  var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!window.VideoEncoder||!window.VideoDecoder||!OAC){
+    exportVideoRealtime('⚠️ 这个浏览器不支持离线编码（WebCodecs），已自动改用实时录制导出，请保持本页前台，手机建议流畅档。');
+    return;
+  }
+  try{
+    await exportVideoOffline();
+  }catch(e){
+    if(offlineExportState.cancelled||(e&&e.message==='cancelled')){
+      offlineExportState.cancelled=false;
+      $('export-note').textContent='';
+      setStatus('export-status','✕ 已取消快速导出，没有生成文件。','');
+      return;
+    }
+    var msg=(e&&e.message)?e.message:String(e);
+    exportVideoRealtime('⚠️ 快速导出失败（'+escapeHtml(msg)+'），已自动切换实时录制导出，请保持本页前台、不要锁屏，手机建议流畅档。');
+  }
 }
 
 /* ---------- v6 分步分页：①导入 ②AI剪辑 ③微调 ④导出（只显隐分组，不动功能逻辑） ---------- */
@@ -3295,8 +3579,8 @@ function cancelProxyGeneration(){
   var ws=$('whisper-source');if(ws)ws.value=whisperSourcePref();
   document.addEventListener('visibilitychange',function(){
     if(document.hidden&&playState.playing&&!playState.exporting)pausePlayback();
-    if(document.hidden&&playState.exporting)
-      setStatus('export-status','⚠️ 你切到了后台，导出可能掉帧。回来后如画面卡顿，建议重新导出并保持前台。','err');
+    if(document.hidden&&playState.exporting&&!(typeof offlineExportState!=='undefined'&&offlineExportState.active))
+      setStatus('export-status','⚠️ 你切到了后台，实时录制导出可能掉帧。回来后如画面卡顿，建议重新导出并保持前台。','err');
   });
 })();
 </script>
