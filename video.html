@@ -1234,8 +1234,10 @@ function queueThumbnail(c){
   });
 }
 async function addClips(files){
-  if(!files||!files.length||perfState.importing)return;
+  if(!files||!files.length){setImportUI(false,'⚠️ 没有收到文件：选择器没有把文件送进来，请重新点「选择视频」再试一次。',0);return;}
+  if(perfState.importing){setImportUI(true,'⏳ 上一批视频还在处理中，请稍等…',0);return;}
   var list=Array.prototype.slice.call(files);
+  setImportUI(true,'📥 已收到 <b>'+list.length+'</b> 个文件，正在读取…',0);
   perfState.importing=true;
   var warnings=[];
   try{
