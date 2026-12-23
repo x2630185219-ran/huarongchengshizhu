@@ -936,7 +936,29 @@ body.preview-collapsed .vid-stage{display:none}
       <button type="button" class="ai-btn" onclick="scriptToSubtitles()">📝 文案生成字幕</button>
       <button type="button" id="speech-btn" onclick="toggleSpeech()">🎙️ AI自动字幕（语音识别）</button>
     </div>
-    <p class="note">语音识别需 Chrome/Edge + 麦克风，声音外放靠近麦克风；准确率有限，请修正。</p>
+    <button type="button" class="ai-btn" id="whisper-btn" onclick="whisperSubtitles()" style="width:100%;margin-top:14px">🎙️ AI识别说话生成字幕（本地 Whisper）</button>
+    <div id="whisper-progress" style="display:none;margin-top:10px">
+      <div id="whisper-progress-text" class="note" style="margin-top:0"></div>
+      <div style="height:10px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:6px"><i id="whisper-progress-bar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#24479f,#c9a45c);transition:width .25s"></i></div>
+    </div>
+    <p class="note">🎙️ <b>AI识别说话</b>：直接听视频里的说话生成带时间轴的字幕，<b>音频不上传</b>，在你浏览器本地识别（开源 Whisper tiny 模型）。首次点击需联网下载模型约 40MB，之后浏览器缓存、离线也能用。中文准确率有限，嘈杂/口音重/背景音乐大时更差，生成后请逐条修正。旧的麦克风语音识别需 Chrome/Edge + 声音外放靠近麦克风。</p>
+    <label>📍 字幕位置（预览和导出同步，自动记住）</label>
+    <div class="chips" id="sub-pos-chips">
+      <button type="button" class="chip" data-sub-pos="bottom" onclick="setSubPreset('bottom',this)">⬇️ 底部</button>
+      <button type="button" class="chip" data-sub-pos="lower" onclick="setSubPreset('lower',this)">↘️ 中下</button>
+      <button type="button" class="chip" data-sub-pos="middle" onclick="setSubPreset('middle',this)">⏺️ 中间</button>
+      <button type="button" class="chip" data-sub-pos="top" onclick="setSubPreset('top',this)">⬆️ 顶部</button>
+    </div>
+    <div class="grid2">
+      <div><label>垂直位置精调 <span id="sub-y-val">92</span>%（越小越靠上）</label>
+        <input type="range" id="sub-y" min="10" max="97" value="92" oninput="setSubY(this.value)"></div>
+      <div><label>水平对齐</label>
+        <div class="chips" id="sub-align-chips" style="margin-top:2px">
+          <button type="button" class="chip" data-sub-align="left" onclick="setSubAlign('left',this)">⬅️ 左</button>
+          <button type="button" class="chip" data-sub-align="center" onclick="setSubAlign('center',this)">↔️ 中</button>
+          <button type="button" class="chip" data-sub-align="right" onclick="setSubAlign('right',this)">➡️ 右</button>
+        </div></div>
+    </div>
     <div class="grid3">
       <div><label>字幕字号 <span id="sub-size-val">40</span></label>
         <input type="range" id="sub-size" min="24" max="72" value="40" oninput="document.getElementById('sub-size-val').textContent=this.value;drawFrame()"></div>
@@ -1040,6 +1062,21 @@ function yieldToBrowser(ms){return new Promise(function(r){setTimeout(r,ms||0);}
 function idleYield(){return new Promise(function(r){if(window.requestIdleCallback)requestIdleCallback(function(){r();},{timeout:500});else setTimeout(r,16);});}
 
 var speech={rec:null,active:false,segStart:0};
+var SUB_PRESETS={bottom:92,lower:76,middle:54,top:16};
+var subPos={preset:'bottom',y:92,align:'center'};
+try{var _sp=JSON.parse(localStorage.getItem('video-sub-pos-v1')||'null');if(_sp&&SUB_PRESETS[_sp.preset]!=null){subPos.preset=_sp.preset;subPos.y=Math.max(10,Math.min(97,+_sp.y||92));subPos.align=['left','center','right'].indexOf(_sp.align)>=0?_sp.align:'center';}}catch(e){}
+function saveSubPos(){try{localStorage.setItem('video-sub-pos-v1',JSON.stringify(subPos));}catch(e){}}
+function syncSubPosUI(){
+  document.querySelectorAll('#sub-pos-chips .chip').forEach(function(ch){ch.classList.toggle('on',ch.getAttribute('data-sub-pos')===subPos.preset);});
+  document.querySelectorAll('#sub-align-chips .chip').forEach(function(ch){ch.classList.toggle('on',ch.getAttribute('data-sub-align')===subPos.align);});
+  if($('sub-y'))$('sub-y').value=subPos.y;
+  if($('sub-y-val'))$('sub-y-val').textContent=subPos.y;
+}
+function setSubPreset(name,btn){if(SUB_PRESETS[name]==null)return;subPos.preset=name;subPos.y=SUB_PRESETS[name];saveSubPos();syncSubPosUI();perfState.lastStaticKey='';drawFrame();}
+function setSubY(v){subPos.y=Math.max(10,Math.min(97,parseInt(v,10)||92));
+  var best='bottom',bd=1e9;Object.keys(SUB_PRESETS).forEach(function(k){var d=Math.abs(SUB_PRESETS[k]-subPos.y);if(d<bd){bd=d;best=k;}});
+  subPos.preset=best;saveSubPos();syncSubPosUI();perfState.lastStaticKey='';drawFrame();}
+function setSubAlign(a,btn){if(['left','center','right'].indexOf(a)<0)return;subPos.align=a;saveSubPos();syncSubPosUI();perfState.lastStaticKey='';drawFrame();}
 var optimizeSnapshot=null;
 var FILTERS={none:'none',enhance:'contrast(1.08) saturate(1.22) brightness(1.03)',vivid:'saturate(1.55) contrast(1.1)',bw:'grayscale(1) contrast(1.05)',warm:'sepia(.35) saturate(1.2) hue-rotate(-8deg) brightness(1.03)',cold:'saturate(1.1) hue-rotate(12deg) brightness(1.02) contrast(1.05)',cinema:'contrast(1.18) saturate(.88) brightness(.98) sepia(.18)',fresh:'brightness(1.07) saturate(1.12) contrast(.96) hue-rotate(4deg)'};
 var TRANS_NAMES={fade:'交叉溶解',slide:'滑动',zoom:'缩放推进',flash:'闪白',none:'无转场'};
@@ -1385,7 +1422,7 @@ function renderSettings(){
     titleText:$('title-text').value.trim(),titleScope:$('title-scope').value,
     titleSize:parseInt($('title-size').value,10),titlePos:$('title-pos').value,
     titleStroke:$('title-stroke').checked,titleColor:$('title-color').value,
-    subPunct:$('sub-punct').checked,subSize:parseInt($('sub-size').value,10),subColor:$('sub-color').value};
+    subPunct:$('sub-punct').checked,subSize:parseInt($('sub-size').value,10),subColor:$('sub-color').value,subY:subPos.y,subAlign:subPos.align};
 }
 function drawBlurBackground(ctx,c,W,H,filter){
   /* 模糊背景先画进小离屏画布再放大：天然柔化，避免全尺寸 blur(28px) 每帧重算 */
@@ -1469,17 +1506,22 @@ function drawSubtitles(ctx,W,H,t,rs){
   if(!showPunct)text=text.replace(/[。！？；，、…]+$/,'');
   var size=rs.subSize*W/1280;
   ctx.save();ctx.font='650 '+size+'px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.textAlign='center';ctx.textBaseline='bottom';
-  var lines=wrapText(ctx,text,W*.9),lh=size*1.3,baseY=H-Math.max(18,H*.045);
+  var align=rs.subAlign||'center';
+  ctx.textAlign=align;ctx.textBaseline='bottom';
+  var lines=wrapText(ctx,text,W*.9),lh=size*1.3;
+  var baseY=H*(rs.subY==null?92:rs.subY)/100;
+  baseY=Math.max(lines.length*lh+size*.2,Math.min(H-size*.15,baseY)); /* 整块字幕不越出画面 */
+  var anchorX=align==='left'?W*.05:align==='right'?W*.95:W/2;
   lines.forEach(function(line,i){
     var y=baseY-(lines.length-1-i)*lh;
     var w=ctx.measureText(line).width;
     ctx.fillStyle='rgba(0,0,0,.45)';
     var pad=size*.35,bh=lh;
-    roundRect(ctx,W/2-w/2-pad,y-bh+size*.18,w+pad*2,bh,size*.28);ctx.fill();
+    var boxX=align==='left'?anchorX-pad:align==='right'?anchorX-w-pad:anchorX-w/2-pad;
+    roundRect(ctx,boxX,y-bh+size*.18,w+pad*2,bh,size*.28);ctx.fill();
     ctx.lineWidth=Math.max(2,size/10);ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineJoin='round';
-    ctx.strokeText(line,W/2,y);
-    ctx.fillStyle=rs.subColor;ctx.fillText(line,W/2,y);
+    ctx.strokeText(line,anchorX,y);
+    ctx.fillStyle=rs.subColor;ctx.fillText(line,anchorX,y);
   });
   ctx.restore();
 }
@@ -1772,18 +1814,188 @@ function stopSpeech(){
   if(speech.rec){try{speech.rec.onend=null;speech.rec.stop();}catch(e){}speech.rec=null;}
   $('speech-btn').textContent='🎙️ AI自动字幕（语音识别）';
 }
+/* ---------- Whisper 本地识别说话生成字幕（transformers.js，懒加载） ---------- */
+var whisperState={transcriber:null,loading:null,busy:false};
+function setWhisperProgress(pct,text){
+  var box=$('whisper-progress');if(!box)return;
+  box.style.display='block';
+  if($('whisper-progress-text'))$('whisper-progress-text').innerHTML=text||'';
+  if($('whisper-progress-bar'))$('whisper-progress-bar').style.width=Math.max(0,Math.min(100,Math.round(pct||0)))+'%';
+}
+function hideWhisperProgress(){var box=$('whisper-progress');if(box)box.style.display='none';}
+function loadWhisper(){
+  if(whisperState.transcriber)return Promise.resolve(whisperState.transcriber);
+  if(whisperState.loading)return whisperState.loading;
+  var files={};
+  whisperState.loading=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1').then(function(mod){
+    if(mod.env){mod.env.allowLocalModels=false;mod.env.useBrowserCache=true;}
+    return mod.pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{
+      dtype:'q8',device:'wasm',
+      progress_callback:function(p){
+        if(p&&p.file&&p.total){files[p.file]={loaded:p.loaded||0,total:p.total};}
+        var loaded=0,total=0;
+        Object.keys(files).forEach(function(k){loaded+=files[k].loaded;total+=files[k].total;});
+        if(total>0)setWhisperProgress(loaded/total*100,'⬇️ 正在下载本地识别模型（约 40MB，首次联网，之后缓存离线可用）… '+Math.round(loaded/total*100)+'%（'+(loaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+'MB）');
+        else if(p&&p.status==='ready')setWhisperProgress(100,'✅ 模型已就绪，准备识别…');
+      }
+    });
+  }).then(function(tr){
+    whisperState.transcriber=tr;
+    try{localStorage.setItem('video-whisper-ready','1');}catch(e){}
+    return tr;
+  }).catch(function(e){whisperState.loading=null;throw e;});
+  return whisperState.loading;
+}
+/* 提取片段裁剪区间音频 -> 16kHz 单声道 Float32Array；无音轨/解码失败返回 null */
+function extractClipPcm(c){
+  var src=(c.proxyReady&&c.proxyBlob)?c.proxyBlob:c.file;
+  if(!src||!src.arrayBuffer)return Promise.resolve(null);
+  if(!c.proxyBlob&&src.size>300*1024*1024)return Promise.reject(new Error('toobig'));
+  var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!OAC&&!AC)return Promise.resolve(null);
+  return src.arrayBuffer().then(function(buf){
+    var ctx=OAC?new OAC(1,16000,16000):new AC();
+    return ctx.decodeAudioData(buf).then(function(audio){
+      var sr=audio.sampleRate,nCh=audio.numberOfChannels;
+      var from=Math.max(0,Math.floor(c.start*sr)),to=Math.min(audio.length,Math.ceil(c.end*sr));
+      if(to<=from)return null;
+      var chans=[];for(var ch=0;ch<nCh;ch++)chans.push(audio.getChannelData(ch));
+      var len=to-from,mono=new Float32Array(len);
+      for(var i=0;i<len;i++){var sum=0;for(var k=0;k<nCh;k++)sum+=chans[k][from+i];mono[i]=sum/nCh;}
+      if(sr===16000)return mono;
+      var outLen=Math.max(1,Math.round(len*16000/sr)),out=new Float32Array(outLen),ratio=sr/16000;
+      for(var j=0;j<outLen;j++){
+        var pos=j*ratio,i0=Math.floor(pos),i1=Math.min(len-1,i0+1),frac=pos-i0;
+        out[j]=mono[i0]*(1-frac)+mono[i1]*frac;
+      }
+      return out;
+    }).catch(function(){return null;});
+  }).catch(function(){return null;});
+}
+function pcmRms(pcm){
+  if(!pcm||!pcm.length)return 0;
+  var sum=0,step=Math.max(1,Math.floor(pcm.length/200000)),n=0;
+  for(var i=0;i<pcm.length;i+=step){sum+=pcm[i]*pcm[i];n++;}
+  return Math.sqrt(sum/Math.max(1,n));
+}
+function cleanWhisperText(t){
+  t=String(t||'').replace(/\s+/g,'').trim();
+  t=t.replace(/^[\s，。！？；、…·]+/,'').replace(/[\s，、；]+$/,'');
+  if(!t||/^[，。！？；、…·\.\,\!\?]+$/.test(t))return '';
+  if(/^(字幕|Subtitles?|Thank you|Thanks for watching)[。.!！]?$/i.test(t))return '';
+  return t;
+}
+/* 长句按标点拆短，时间按字数比例分 */
+function splitWhisperChunk(start,end,text,out){
+  var parts=text.match(/[^。！？!?；;…]+[。！？!?；;…]*/g)||[text];
+  parts=parts.map(function(x){return x.trim();}).filter(Boolean);
+  var merged=[];
+  parts.forEach(function(x){
+    if(merged.length&&merged[merged.length-1].length<7)merged[merged.length-1]+=x;
+    else merged.push(x);
+  });
+  if(merged.length<=1||end-start<2){out.push({start:start,end:end,text:text});return;}
+  var weights=merged.map(function(x){return Math.max(3,x.length);});
+  var sum=weights.reduce(function(a,b){return a+b;},0),t=start;
+  merged.forEach(function(x,i){
+    var dur=(end-start)*weights[i]/sum;
+    out.push({start:t,end:i===merged.length-1?end:t+dur,text:x});t+=dur;
+  });
+}
+async function whisperSubtitles(){
+  if(whisperState.busy)return;
+  var usable=clips.filter(function(c){return c.ready&&!c.error;});
+  if(!usable.length){setStatus('sub-status','先导入视频，再点「AI识别说话生成字幕」。','err');return;}
+  var totalTrim=usable.reduce(function(a,c){return a+Math.max(0,c.end-c.start);},0);
+  if(totalTrim>900){setStatus('sub-status','⚠️ 视频总长超过 15 分钟，本地识别会非常慢且吃内存。请先裁剪/分段到 15 分钟以内再识别。','err');return;}
+  var modelReady=false;try{modelReady=localStorage.getItem('video-whisper-ready')==='1';}catch(e){}
+  if(!whisperState.transcriber&&!modelReady){
+    if(!confirm('首次使用需联网下载本地识别模型约 40MB（之后浏览器缓存，离线也能用）。\n音频只在你浏览器本地识别，不上传服务器。\n中文准确率有限，生成后需修正。继续吗？'))return;
+  }
+  if(subs.length&&!confirm('识别结果会替换现有 '+subs.length+' 条字幕，继续吗？'))return;
+  whisperState.busy=true;
+  var btn=$('whisper-btn');if(btn)btn.disabled=true;
+  var startedAt=Date.now();
+  try{
+    setWhisperProgress(2,'⏳ 准备本地识别模型…');
+    var transcriber=await loadWhisper();
+    var offs=clipOffsets(),results=[],noAudio=[],silent=[];
+    for(var ci=0;ci<clips.length;ci++){
+      var c=clips[ci];
+      if(!c.ready||c.error)continue;
+      setWhisperProgress(5+ci/clips.length*90,'🎧 正在提取第 '+(ci+1)+' / '+clips.length+' 段音频：'+escapeHtml(c.name)+' …');
+      var pcm=null;
+      try{pcm=await extractClipPcm(c);}
+      catch(e){
+        if(e&&e.message==='toobig'){noAudio.push(c.name+'（文件太大）');continue;}
+        pcm=null;
+      }
+      if(!pcm||pcm.length<16000*0.5){noAudio.push(c.name);continue;}
+      if(pcmRms(pcm)<0.003){silent.push(c.name);continue;}
+      /* 90 秒一块识别，逐块报进度；块内时间戳再映射到成片时间轴 */
+      var BLOCK=90*16000;
+      for(var b=0;b<pcm.length;b+=BLOCK){
+        var block=pcm.subarray(b,Math.min(pcm.length,b+BLOCK));
+        var blockSec=b/16000,clipSec=pcm.length/16000;
+        setWhisperProgress(5+(ci+(b/pcm.length))/clips.length*90,
+          '🎙️ 正在识别第 '+(ci+1)+' / '+clips.length+' 段说话（'+fmt(blockSec)+'–'+fmt(Math.min(clipSec,blockSec+90))+' / '+fmt(clipSec)+' 秒，本地识别中，手机可能较慢请稍等）…');
+        await yieldToBrowser(16);
+        var out=await transcriber(block,{
+          language:'chinese',task:'transcribe',
+          return_timestamps:true,chunk_length_s:30,stride_length_s:5
+        });
+        var chunks=(out&&out.chunks&&out.chunks.length)?out.chunks:
+          ((out&&out.text)?[{timestamp:[0,block.length/16000],text:out.text}]:[]);
+        chunks.forEach(function(ch){
+          var text=cleanWhisperText(ch.text);if(!text)return;
+          var ts=ch.timestamp||[0,null];
+          var s=(ts[0]==null?0:ts[0])+blockSec;
+          var e=(ts[1]==null?Math.min(clipSec,s+4):ts[1]+blockSec);
+          /* 原片时间 -> 成片时间：除以变速，再加片段在时间轴的偏移（含转场重叠） */
+          var tlStart=offs[ci]+s/c.speed,tlEnd=offs[ci]+e/c.speed;
+          var segEnd=offs[ci]+clipEff(c);
+          tlStart=Math.max(offs[ci],Math.min(segEnd-0.2,tlStart));
+          tlEnd=Math.max(tlStart+0.4,Math.min(segEnd,tlEnd));
+          splitWhisperChunk(tlStart,tlEnd,text,results);
+        });
+      }
+    }
+    results.sort(function(a,b){return a.start-b.start;});
+    /* 去掉相邻完全重复（分块重叠偶发） */
+    results=results.filter(function(r,i){return i===0||r.text!==results[i-1].text||r.start-results[i-1].start>1;});
+    if(!results.length){
+      hideWhisperProgress();
+      setStatus('sub-status','⚠️ 没识别到说话内容。'+(noAudio.length?'这些片段读不到音轨：'+escapeHtml(noAudio.join('、'))+'（浏览器可能解不了该编码，建议转 MP4）。':'')+(silent.length?'这些片段接近静音：'+escapeHtml(silent.join('、'))+'。':'')+'也可以改用文案生成字幕 / 导入 SRT。','err');
+      return;
+    }
+    subs=results.map(function(r){return{start:Math.round(r.start*10)/10,end:Math.round(r.end*10)/10,text:r.text};});
+    renderSubs();perfState.lastStaticKey='';drawFrame();
+    setWhisperProgress(100,'✅ 识别完成');
+    var secs=Math.max(1,Math.round((Date.now()-startedAt)/1000));
+    setStatus('sub-status','✅ 已识别生成 '+subs.length+' 条字幕（本地 Whisper，用时约 '+secs+' 秒，音频未上传）。中文准确率有限，请逐条检查修正；字幕位置可在上方调整。'+(noAudio.length?' ⚠️ 读不到音轨的片段：'+escapeHtml(noAudio.join('、')):'')+(silent.length?' 静音片段已跳过：'+escapeHtml(silent.join('、')):''),'ok');
+    setTimeout(hideWhisperProgress,2500);
+  }catch(e){
+    hideWhisperProgress();
+    setStatus('sub-status','⚠️ 本地识别失败：'+escapeHtml((e&&e.message)||'模型加载失败')+'。可能是网络下载模型失败或浏览器不支持（建议 Chrome/Edge，联网重试）。现有文案生成字幕 / SRT / 麦克风语音识别仍可用。','err');
+  }finally{
+    whisperState.busy=false;
+    if(btn)btn.disabled=false;
+  }
+}
+
 
 /* ---------- AI optimize ---------- */
 function snapshotSettings(){
   return{ratio:$('ratio').value,fit:$('fit').value,filter:$('filter').value,transMode:transMode,
     titleSize:$('title-size').value,titleStroke:$('title-stroke').checked,
-    subSize:$('sub-size').value,subColor:$('sub-color').value,subPunct:$('sub-punct').checked,
+    subSize:$('sub-size').value,subColor:$('sub-color').value,subPunct:$('sub-punct').checked,subPos:JSON.parse(JSON.stringify(subPos)),
     bgmVol:$('bgm-vol').value,origVol:$('orig-vol').value,origMute:$('orig-mute').checked};
 }
 function restoreSettings(s){
   $('ratio').value=s.ratio;$('fit').value=s.fit;$('filter').value=s.filter;
   $('title-size').value=s.titleSize;$('title-stroke').checked=s.titleStroke;
-  $('sub-size').value=s.subSize;$('sub-color').value=s.subColor;$('sub-punct').checked=s.subPunct;
+  $('sub-size').value=s.subSize;$('sub-color').value=s.subColor;$('sub-punct').checked=s.subPunct;if(s.subPos){subPos=s.subPos;saveSubPos();syncSubPosUI();}
   $('bgm-vol').value=s.bgmVol;$('orig-vol').value=s.origVol;$('orig-mute').checked=s.origMute;
   $('bgm-vol-val').textContent=s.bgmVol+'%';$('orig-vol-val').textContent=s.origVol+'%';
   var btn=document.querySelector('#trans-chips .chip[data-trans="'+s.transMode+'"]');
@@ -1803,7 +2015,7 @@ function aiOptimize(){
   $('title-stroke').checked=true;
   if(parseInt($('title-size').value,10)<48)$('title-size').value=56;
   done.push('🔤 标题描边开启、字号调到醒目档位');
-  $('sub-size').value=42;$('sub-size-val').textContent='42';$('sub-color').value='#ffffff';
+  $('sub-size').value=42;$('sub-size-val').textContent='42';$('sub-color').value='#ffffff';subPos={preset:'bottom',y:92,align:'center'};saveSubPos();syncSubPosUI();
   done.push('💬 字幕样式美化：白字 + 深色底衬 + 描边，底部居中');
   if(bgm.audio||synthBgm.style){$('bgm-vol').value=35;$('bgm-vol-val').textContent='35%';done.push('🎵 背景音乐压到 35%，不盖人声');}
   else done.push('🎵 还没加背景音乐，去「剪辑选歌」挑一首免费商用的会更完整');
@@ -1990,7 +2202,7 @@ async function aiAutoEdit(){
   else if(bgm.userChosen)report.push('🎵 背景音乐：按你的选择不加音乐');
   else{setSynthBgm(bgmStyle);report.push('🎵 背景音乐：自动配内置「'+SYNTH_NAMES[bgmStyle]+'」（免版权，可在上方音乐区换/关）');}
   if(!bgm.userChosen){$('bgm-vol').value=35;$('bgm-vol-val').textContent='35%';}
-  $('sub-size').value=42;$('sub-size-val').textContent='42';$('sub-color').value='#ffffff';
+  $('sub-size').value=42;$('sub-size-val').textContent='42';$('sub-color').value='#ffffff';subPos={preset:'bottom',y:92,align:'center'};saveSubPos();syncSubPosUI();
   renderClips();applyRatio();applyVolumes();updateTotal();seekTimeline(0);drawFrame();
   var recognized=[];
   if(r.targetSec)recognized.push('时长约'+r.targetSec+'秒');
@@ -2960,7 +3172,7 @@ function cancelProxyGeneration(){
   ['dragenter','dragover'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add('over');});});
   ['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('over');});});
   dz.addEventListener('drop',function(e){addClips(e.dataTransfer.files);});
-  setExportProfile('smooth');
+  setExportProfile('smooth');syncSubPosUI();
   document.addEventListener('visibilitychange',function(){
     if(document.hidden&&playState.playing&&!playState.exporting)pausePlayback();
     if(document.hidden&&playState.exporting)
