@@ -475,6 +475,103 @@ footer{padding:10px 16px 20px}
   header.tool-hero h1{font-size:19px}
   header.tool-hero p{display:none}
 }
+
+/* ===== v5 功能区放大：好用好看优先，适度滚动 ===== */
+header.tool-hero{padding:22px 20px 18px}
+header.tool-hero h1{font-size:30px;margin:0 0 6px}
+header.tool-hero p{font-size:15.5px}
+main{max-width:1480px;padding:16px 20px 28px;gap:16px}
+.flowbar{padding:12px 14px;border-radius:20px;gap:8px}
+.flow-step{min-height:50px;padding:12px 22px;font-size:16px;font-weight:650}
+.flow-arrow{font-size:16px}
+.flow-privacy{font-size:14px}
+.studio{grid-template-columns:minmax(0,5fr) minmax(540px,7fr);gap:20px}
+.studio-left{top:76px}
+.studio-right{gap:16px;max-height:none;overflow:visible;padding-right:0}
+.studio section{padding:26px 28px;border-radius:24px}
+.studio section h2{font-size:21px;margin-bottom:10px}
+.studio .desc{font-size:15px;line-height:1.75;margin-bottom:16px}
+.studio label{font-size:15.5px;font-weight:650;margin:18px 0 8px;color:var(--text)}
+.studio textarea{font-size:16.5px;line-height:1.8;padding:16px 18px;border-radius:16px}
+#ai-req{min-height:104px}
+#ai-script{min-height:128px}
+.studio button{min-height:54px;font-size:16.5px;border-radius:16px;padding:14px 20px}
+.studio .mini{min-height:46px;padding:11px 18px!important;font-size:15px!important}
+#ai-auto-section{padding:30px 32px}
+#ai-auto-section h2{font-size:24px}
+#ai-auto-btn{min-height:68px;font-size:20px!important;border-radius:18px;letter-spacing:.03em}
+.copy-gen-btn{min-height:56px!important;font-size:16.5px!important;font-weight:700}
+.chips{gap:10px;margin-top:12px}
+.chip{min-height:50px;padding:12px 20px;font-size:15.5px;font-weight:600}
+.switch-row{font-size:15px;line-height:1.7;margin-top:16px;gap:12px}
+.switch-row input{width:24px;height:24px;flex:0 0 auto}
+.studio-tabs{gap:10px;padding:4px 2px 8px}
+.studio-tab{min-height:54px;padding:14px 24px;font-size:16.5px;font-weight:680;border-radius:16px}
+.studio select{min-height:54px;font-size:16px;padding:13px 16px;border-radius:14px}
+.studio input[type=text],.studio input[type=number]{min-height:52px;font-size:16px;padding:13px 16px;border-radius:14px}
+.studio input[type=range]{height:36px;width:100%}
+.studio input[type=color]{width:64px;height:48px}
+.drop{padding:34px 20px;border-radius:20px;font-size:15.5px;line-height:1.8}
+.drop b{font-size:18px}
+.clip-card{padding:18px;margin-top:14px;border-radius:20px;gap:18px}
+.clip-thumb{width:176px;height:110px;border-radius:14px}
+.clip-name{font-size:16.5px}
+.clip-meta{font-size:14px;margin:4px 0 12px}
+.clip-ops{gap:8px}
+.trim-grid{gap:10px 16px;margin-top:14px;grid-template-columns:1fr 118px}
+.trim-grid input[type=number]{min-height:48px}
+.sub-row{grid-template-columns:96px 96px 1fr 52px;gap:10px;margin-top:12px}
+.sub-row input{min-height:52px;font-size:15.5px;padding:12px}
+.sub-row .mini{min-height:52px}
+.grid2,.grid3{gap:16px}
+.check-list{font-size:15.5px;line-height:2}
+.status{font-size:15px;padding:16px 18px;border-radius:16px;line-height:1.75}
+.note{font-size:14px;line-height:1.75}
+.vid-stage{padding:20px;border-radius:24px}
+#preview-canvas{max-height:52vh;border-radius:16px}
+.stage-empty{font-size:16px;padding:52px 14px}
+.transport{gap:12px;margin-top:16px}
+.transport button{min-height:52px;padding:13px 24px;font-size:16px}
+#time-label{font-size:15px}
+#timeline-wrap{margin-top:18px}
+.tl-head{font-size:14.5px;margin-bottom:10px}
+#timeline-strip{gap:6px;padding-bottom:8px}
+.tl-clip{height:96px;min-width:88px;border-radius:14px}
+.tl-clip .tl-label{font-size:12.5px;padding:4px 8px}
+.tl-ghost{height:96px;min-width:76px;font-size:12.5px;border-radius:14px}
+.tl-ghost button{min-height:34px;padding:6px 14px;font-size:12.5px}
+.tl-empty{font-size:14.5px;padding:22px 6px}
+.ad-slot{padding:20px;font-size:14.5px;border-radius:20px}
+footer{font-size:14px;padding:18px 16px 30px}
+@media(max-width:1100px){
+  .studio{grid-template-columns:minmax(0,1fr) minmax(460px,1.25fr);gap:16px}
+  .studio section{padding:22px}
+  #ai-auto-section{padding:24px}
+}
+@media(max-width:860px){
+  main{padding:12px 12px 22px}
+  header.tool-hero{padding:16px 16px 14px}
+  header.tool-hero h1{font-size:24px}
+  header.tool-hero p{display:block;font-size:14px}
+  .studio{grid-template-columns:1fr;gap:14px}
+  .studio-left{top:57px;z-index:40}
+  .studio section{padding:20px 18px;border-radius:20px}
+  #ai-auto-section{padding:22px 18px}
+  #preview-canvas{max-height:36vh}
+  .vid-stage{padding:14px}
+  .flow-step{min-height:46px;padding:10px 14px;font-size:14.5px}
+  .flow-privacy{display:none}
+  .clip-thumb{width:100%;height:180px}
+  .sub-row{grid-template-columns:78px 78px 1fr 48px}
+  .studio-tab{min-height:50px;padding:12px 18px;font-size:15.5px}
+  #ai-req{min-height:92px}
+  #ai-script{min-height:112px}
+}
+
+.copy-cat-label{font-size:15px;margin:6px 0 8px;opacity:.9}
+#copy-cat-tags .chip.sel{background:linear-gradient(135deg,#c9a45c,#e6c987);color:#1b2440;border-color:#c9a45c;font-weight:700}
+#copy-cat-custom{width:100%;margin:8px 0 10px}
+.vision-note{font-size:13.5px;line-height:1.6;opacity:.85}
 </style>
 </head>
 <body>
@@ -516,13 +613,33 @@ footer{padding:10px 16px 20px}
       <button type="button" class="chip" onclick="fillReq(this)">✈️ 旅行风光</button>
       <button type="button" class="chip" onclick="fillReq(this)">🏃 运动燃向</button>
     </div>
-    <label>③ 字幕文案（可粘贴，或让 AI 按要求和时长生成）</label>
+    <label>③ 字幕文案（可粘贴，或让 AI 生成）</label>
+    <div class="copy-cat-label">先选文案类别（或自己写类别），AI 按这个类别的风格写：</div>
+    <div class="chips" id="copy-cat-tags">
+      <button type="button" class="chip" data-cat="旅行Vlog" data-style="travel" onclick="selectCopyCat(this)">✈️ 旅行Vlog</button>
+      <button type="button" class="chip" data-cat="美食探店" data-style="food" onclick="selectCopyCat(this)">🍜 美食探店</button>
+      <button type="button" class="chip" data-cat="婚礼纪念" data-style="wedding" onclick="selectCopyCat(this)">💍 婚礼纪念</button>
+      <button type="button" class="chip" data-cat="产品种草带货" data-style="product" onclick="selectCopyCat(this)">🛍️ 产品种草</button>
+      <button type="button" class="chip" data-cat="日常记录" data-style="vlog" onclick="selectCopyCat(this)">🌿 日常记录</button>
+      <button type="button" class="chip" data-cat="宣传片" data-style="promo" onclick="selectCopyCat(this)">🏢 宣传片</button>
+      <button type="button" class="chip" data-cat="运动健身" data-style="sport" onclick="selectCopyCat(this)">🏃 运动健身</button>
+      <button type="button" class="chip" data-cat="亲子家庭" data-style="vlog" onclick="selectCopyCat(this)">👨‍👩‍👧 亲子家庭</button>
+      <button type="button" class="chip" data-cat="宠物萌宠" data-style="vlog" onclick="selectCopyCat(this)">🐾 宠物萌宠</button>
+      <button type="button" class="chip" data-cat="风景治愈" data-style="travel" onclick="selectCopyCat(this)">🏞️ 风景治愈</button>
+      <button type="button" class="chip" data-cat="伤感文案" data-style="general" onclick="selectCopyCat(this)">🌧️ 伤感文案</button>
+      <button type="button" class="chip" data-cat="励志文案" data-style="sport" onclick="selectCopyCat(this)">🔥 励志文案</button>
+    </div>
+    <input type="text" id="copy-cat-custom" maxlength="50" placeholder="或自己写类别/主题，例如：写一篇带货文案、搞笑段子、生日祝福…（填了以这个为准）">
     <textarea id="ai-script" rows="3" placeholder="例如：今天带大家去看海。早上六点出发，路上风景特别好！到了海边，整个人都放松了。"></textarea>
     <div class="grid2 copy-gen-row">
-      <button type="button" class="mini copy-gen-btn" onclick="generateCopy()">✨ AI生成文案</button>
+      <button type="button" class="mini copy-gen-btn" onclick="generateCopy()">✨ 按类别AI生成文案</button>
+      <button type="button" class="mini copy-gen-btn" onclick="visionGenerateCopy()">👁️ AI看视频写文案</button>
+    </div>
+    <div class="grid2 copy-gen-row">
       <button type="button" class="mini copy-gen-btn" onclick="applyAiScript()">💬 一键上字幕</button>
     </div>
-    <div class="switch-row cloud-row"><input type="checkbox" id="cloud-ai-switch" checked><span>☁️ 云端AI已接通（DeepSeek）：生成文案、理解剪辑要求；关掉则只用本地。只发送要求/文案文字，不上传视频。</span></div>
+    <p class="desc vision-note">👁️「AI看视频写文案」会把每个片段的 1–2 张截图（最多 8 张小图）发给云端AI（DeepSeek）识别画面内容，视频本身不上传；不点这个按钮就不会发送截图。关掉下面的云端AI开关则不可用。</p>
+    <div class="switch-row cloud-row"><input type="checkbox" id="cloud-ai-switch" checked><span>☁️ 云端AI已接通（DeepSeek）：生成文案、理解剪辑要求；关掉则只用本地。默认只发送要求/文案文字；点「AI看视频写文案」时才会发送几张截图，视频本身不上传。</span></div>
     <div class="switch-row"><input type="checkbox" id="auto-waste" checked><span>🧹 AI剪辑时自动去掉废片段（静音 / 黑屏 / 静止画面 / 过曝）</span>
       <button type="button" class="mini" onclick="detectWasteOnly()">🔍 先检测看看</button></div>
     <div class="status" id="waste-status"></div>
@@ -1651,9 +1768,9 @@ function trimIncompleteTail(text){
   var idx=Math.max(t.lastIndexOf('。'),t.lastIndexOf('！'),t.lastIndexOf('？'),t.lastIndexOf('…'));
   return idx>=Math.floor(t.length*0.5)?t.slice(0,idx+1):t;
 }
-function cloudGenerateCopy(req,style,seconds){
+function cloudGenerateCopy(req,style,seconds,category){
   if(!cloudAiOn())return Promise.resolve(null);
-  return cloudFetch('/api/copy',{requirement:req,style:style,durationSec:Math.round(seconds)})
+  return cloudFetch('/api/copy',{requirement:req,style:style,category:category||'',durationSec:Math.round(seconds)})
     .then(function(d){return d&&d.text?trimIncompleteTail(d.text):null;});
 }
 function cloudParseRequirement(req){
@@ -1714,19 +1831,45 @@ function buildLocalCopy(style,seconds,seed){
   parts.push(pickCopy(tpl.close,seed+7));
   return parts.join('');
 }
+
+/* ---------- 文案类别 ---------- */
+var selectedCopyCat='',selectedCopyStyle='';
+function selectCopyCat(el){
+  var was=el.classList.contains('sel');
+  document.querySelectorAll('#copy-cat-tags .chip').forEach(function(c){c.classList.remove('sel');});
+  if(was){selectedCopyCat='';selectedCopyStyle='';return;}
+  el.classList.add('sel');
+  selectedCopyCat=el.getAttribute('data-cat')||'';
+  selectedCopyStyle=el.getAttribute('data-style')||'';
+}
+function currentCopyCategory(){
+  var custom=($('copy-cat-custom')?$('copy-cat-custom').value:'').trim();
+  return custom||selectedCopyCat;
+}
+function categoryStyleKey(cat){
+  if(!cat)return '';
+  if(selectedCopyCat===cat&&selectedCopyStyle)return selectedCopyStyle;
+  var map=[[/婚礼|结婚|纪念日/,'wedding'],[/美食|探店|吃/,'food'],[/带货|种草|产品|好物/,'product'],
+    [/宣传|企业|品牌/,'promo'],[/运动|健身|励志|燃/,'sport'],[/旅行|风景|治愈|旅游/,'travel'],
+    [/日常|vlog|亲子|家庭|宠物|萌宠|宝宝/i,'vlog']];
+  for(var i=0;i<map.length;i++)if(map[i][0].test(cat))return map[i][1];
+  return 'general';
+}
 function generateCopy(){
   var req=$('ai-req').value.trim();
   var r=parseRequirements(req);
   var seconds=r.targetSec||totalDuration()||30;
-  var style=r.style||'general';
+  var category=currentCopyCategory();
+  var style=categoryStyleKey(category)||r.style||'general';
+  if(category&&style==='general'&&r.style)style=r.style;
   copySeed++;
   var seed=copySeed*31+req.length;
   var useCloud=cloudAiOn();
   if(useCloud)setStatus('ai-auto-status','☁️ 云端AI生成中，首次可能需等约1分钟唤醒…','');
-  cloudGenerateCopy(req,style,seconds).then(function(cloudText){
+  cloudGenerateCopy(req,style,seconds,category).then(function(cloudText){
     var text=cloudText||buildLocalCopy(style,seconds,seed);
     $('ai-script').value=text;$('script-text').value=text;
-    var how=cloudText?'☁️ 云端AI（DeepSeek）生成':(useCloud?'云端AI暂时没响应，已自动用本地生成':'本地智能生成（云端AI已关闭）');
+    var how=cloudText?('☁️ 云端AI（DeepSeek）'+(category?'按「'+category+'」类别':'')+'生成'):(useCloud?'云端AI暂时没响应，已自动用本地生成':'本地智能生成（云端AI已关闭）');
     setStatus('ai-auto-status','✨ 文案已生成（'+how+'，按约 '+fmt(seconds)+' 秒配字幕，共 '+text.length+' 字）。可直接编辑，再点「AI 开始剪辑」或「一键上字幕」；不满意再点一次换一版。','ok');
   });
 }
@@ -1738,6 +1881,70 @@ function applyAiScript(){
   scriptToSubtitles();
   setStatus('ai-auto-status','💬 字幕已上轴，共 '+subs.length+' 条，播放预览看看。','ok');
 }
+/* ---------- 👁️ AI 看视频写文案：抽帧发云端视觉模型 ---------- */
+function grabFrame(clip,timeSec){
+  return new Promise(function(resolve){
+    var v=document.createElement('video');
+    v.src=clip.url;v.muted=true;v.playsInline=true;v.preload='auto';
+    var done=false;
+    function finish(val){if(done)return;done=true;try{v.removeAttribute('src');v.load();}catch(e){}resolve(val);}
+    var timer=setTimeout(function(){finish(null);},8000);
+    v.addEventListener('loadedmetadata',function(){
+      try{v.currentTime=Math.max(0,Math.min(timeSec,(v.duration||1)-0.05));}catch(e){clearTimeout(timer);finish(null);}
+    });
+    v.addEventListener('seeked',function(){
+      clearTimeout(timer);
+      try{
+        var w=512,h=Math.max(2,Math.round(512*(v.videoHeight||9)/Math.max(1,v.videoWidth||16)));
+        var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(v,0,0,w,h);
+        finish(cv.toDataURL('image/jpeg',0.65));
+      }catch(e){finish(null);}
+    });
+    v.addEventListener('error',function(){clearTimeout(timer);finish(null);});
+  });
+}
+function extractClipFrames(){
+  var ready=clips.filter(function(c){return c.ready&&!c.error;});
+  var perClip=ready.length<=4?2:1; /* 总数控制在 8 张内 */
+  var jobs=[];
+  ready.slice(0,8).forEach(function(c){
+    var span=Math.max(0.1,(c.end||c.duration)-c.start);
+    var times=perClip===2?[c.start+span*0.25,c.start+span*0.75]:[c.start+span*0.5];
+    times.forEach(function(t){jobs.push(grabFrame(c,t));});
+  });
+  return Promise.all(jobs).then(function(frames){
+    return frames.filter(Boolean).slice(0,8);
+  });
+}
+function visionGenerateCopy(){
+  if(!clips.length){setStatus('ai-auto-status','先上传视频，AI 才能看画面写文案。','err');return;}
+  if(!cloudAiOn()){setStatus('ai-auto-status','👁️ 看视频写文案需要云端AI：请打开下面的云端AI开关再点。','err');return;}
+  var req=$('ai-req').value.trim();
+  var r=parseRequirements(req);
+  var seconds=r.targetSec||totalDuration()||30;
+  var category=currentCopyCategory();
+  setStatus('ai-auto-status','👁️ 正在截取视频画面（每段1–2张小图）…','');
+  extractClipFrames().then(function(frames){
+    if(!frames.length){
+      setStatus('ai-auto-status','没能截到视频画面（浏览器解码问题），已改用按类别生成。','err');
+      generateCopy();return;
+    }
+    setStatus('ai-auto-status','👁️ 已截 '+frames.length+' 张画面，云端AI识别中，首次可能需等约1分钟唤醒…','');
+    return cloudFetch('/api/vision-copy',{images:frames,requirement:req,category:category,durationSec:Math.round(seconds)})
+      .then(function(d){
+        if(d&&d.text){
+          var text=trimIncompleteTail(d.text);
+          $('ai-script').value=text;$('script-text').value=text;
+          setStatus('ai-auto-status','👁️ 文案已生成（云端AI看了 '+frames.length+' 张视频截图'+(category?'，按「'+category+'」类别':'')+'，共 '+text.length+' 字）。可编辑，再点「AI 开始剪辑」或「一键上字幕」。','ok');
+        }else{
+          setStatus('ai-auto-status','云端AI识别暂时没响应，已改用按类别生成文案。','err');
+          generateCopy();
+        }
+      });
+  });
+}
+
 
 /*WASTE-PURE-START*/
 /* 废片段判定纯逻辑：samples=[{t,lum,diff,rms}]，dt=采样间隔秒，hasAudio=是否有可测音轨 */
