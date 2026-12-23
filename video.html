@@ -573,6 +573,10 @@ footer{font-size:14px;padding:18px 16px 30px}
 #copy-cat-tags .chip.sel{background:linear-gradient(135deg,#c9a45c,#e6c987);color:#1b2440;border-color:#c9a45c;font-weight:700}
 #copy-cat-custom{width:100%;margin:8px 0 10px}
 .vision-note{font-size:13.5px;line-height:1.6;opacity:.85}
+.copy-primary-btn{background:linear-gradient(135deg,#b98a2f,#e6c987)!important;color:#1b2440!important;border:1.5px solid #c9a45c!important;box-shadow:0 12px 28px -14px rgba(201,164,92,.9)!important}
+.copy-secondary-btn{background:var(--soft)!important;color:var(--text)!important;border:1.5px solid var(--border)!important;box-shadow:none!important;font-weight:600!important}
+.copy-basis{margin-top:8px;padding:10px 12px;border:1px dashed var(--border);border-radius:12px;font-size:13.5px;line-height:1.65;opacity:.92}
+.copy-basis b{color:var(--gold)}
 
 /* ===== v6 分步分页：简洁明了，手机优先 ===== */
 header.tool-hero{padding:12px 16px 10px}
@@ -755,7 +759,7 @@ body.preview-collapsed .vid-stage{display:none}
       <button type="button" class="chip" onclick="fillReq(this)">🏃 运动燃向</button>
     </div>
     <label>字幕文案（可粘贴，或让 AI 生成）</label>
-    <div class="copy-cat-label">先选文案类别（或自己写类别），AI 按这个类别的风格写：</div>
+    <div class="copy-cat-label">选文案类别（或自己写类别）定语气风格；推荐按钮还会先看视频画面，内容以画面为准：</div>
     <div class="chips" id="copy-cat-tags">
       <button type="button" class="chip" data-cat="旅行Vlog" data-style="travel" onclick="selectCopyCat(this)">✈️ 旅行Vlog</button>
       <button type="button" class="chip" data-cat="美食探店" data-style="food" onclick="selectCopyCat(this)">🍜 美食探店</button>
@@ -771,16 +775,20 @@ body.preview-collapsed .vid-stage{display:none}
       <button type="button" class="chip" data-cat="励志文案" data-style="sport" onclick="selectCopyCat(this)">🔥 励志文案</button>
     </div>
     <input type="text" id="copy-cat-custom" maxlength="50" placeholder="或自己写类别/主题，例如：写一篇带货文案、搞笑段子、生日祝福…（填了以这个为准）">
-    <textarea id="ai-script" rows="3" placeholder="例如：今天带大家去看海。早上六点出发，路上风景特别好！到了海边，整个人都放松了。"></textarea>
+    <label>✍️ 我先写，AI润色（可选）</label>
+    <textarea id="copy-draft" rows="3" maxlength="1200" oninput="updateCopyPrimaryBtn()" placeholder="先写你想表达什么：一句想法或草稿都行。例如：今天带娃去海边，他第一次踩浪花笑得特别开心，想写得温暖一点。AI 会保留你的原意和关键信息，结合视频画面润色成字幕文案。"></textarea>
+    <label>润色/生成结果（可继续编辑）</label>
+    <textarea id="ai-script" rows="3" placeholder="点下面推荐按钮后，文案会出现在这里。例如：今天带大家去看海。早上六点出发，路上风景特别好！到了海边，整个人都放松了。"></textarea>
     <div class="grid2 copy-gen-row">
-      <button type="button" class="mini copy-gen-btn" onclick="generateCopy()">✨ 按类别AI生成文案</button>
-      <button type="button" class="mini copy-gen-btn" onclick="visionGenerateCopy()">👁️ AI看视频写文案</button>
+      <button type="button" class="mini copy-gen-btn copy-primary-btn" id="copy-primary-btn" onclick="smartGenerateCopy()">👁️ AI看视频写文案（推荐）</button>
+      <button type="button" class="mini copy-gen-btn copy-secondary-btn" onclick="generateCopy()">✨ 不看视频，按类别写</button>
     </div>
+    <div class="copy-basis" id="copy-basis"><b>文案依据：</b>写了草稿就优先按你的原意润色（已导入视频时还会结合画面）；没写草稿，导入视频后点推荐按钮，AI 会看每段代表性截图再结合类别和要求写。右侧按钮不看视频，只按类别/要求写，可能和视频内容无关。</div>
     <div class="grid2 copy-gen-row">
       <button type="button" class="mini copy-gen-btn" onclick="applyAiScript()">💬 一键上字幕</button>
     </div>
-    <p class="desc vision-note">👁️「AI看视频写文案」会把每个片段的 1–2 张截图（最多 8 张小图）发给云端AI（DeepSeek）识别画面内容，视频本身不上传；不点这个按钮就不会发送截图。关掉下面的云端AI开关则不可用。</p>
-    <div class="switch-row cloud-row"><input type="checkbox" id="cloud-ai-switch" checked><span>☁️ 云端AI已接通（DeepSeek）：生成文案、理解剪辑要求；关掉则只用本地。默认只发送要求/文案文字；点「AI看视频写文案」时才会发送几张截图，视频本身不上传。</span></div>
+    <p class="desc vision-note">👁️ 推荐按钮：写了草稿就结合草稿润色，没写草稿就看视频生成。它会从每个片段中段挑清晰帧截图（每段 1–2 张、最多 8 张小图；片段多时均匀抽取代表片段），连同草稿、类别和剪辑要求发给云端AI（DeepSeek）。只发截图和文字、视频本身不上传；不点这个按钮就不会发送。云端AI关闭时，草稿只做本地断句整理；没草稿则本地按类别写，可能与视频无关。</p>
+    <div class="switch-row cloud-row"><input type="checkbox" id="cloud-ai-switch" checked><span>☁️ 云端AI已接通（DeepSeek）：润色草稿、看截图写文案、理解剪辑要求；关掉则只用本地。点推荐按钮时才发送草稿文字和几张截图，视频本身不上传。</span></div>
     <div class="ai-music-box" id="ai-music-box">
       <h3>🎵 背景音乐</h3>
       <p class="desc" style="margin-bottom:0">不用去微调页找：在这里选好，AI 剪辑时会保留你选的音乐，不会覆盖。</p>
@@ -3138,7 +3146,62 @@ function recommendHotMusic(){
 }
 updateMusicUI();
 
-function generateCopy(){
+function setCopyBasis(html){
+  var el=$('copy-basis');
+  if(el)el.innerHTML='<b>文案依据：</b>'+html;
+}
+function currentCopyDraft(){
+  var el=$('copy-draft');
+  return el?el.value.trim():'';
+}
+function updateCopyPrimaryBtn(){
+  var btn=$('copy-primary-btn');
+  if(btn)btn.textContent=currentCopyDraft()?'✍️ AI润色我的草稿':'👁️ AI看视频写文案（推荐）';
+}
+function localPolishCopy(draft){
+  var text=String(draft||'').replace(/\r/g,'').trim();
+  text=text.replace(/[ \t]+/g,' ')
+    .replace(/\n+/g,function(m,offset,str){
+      var prev=str.slice(0,offset).trim().slice(-1);
+      return /[。！？；，、,.!?;]/.test(prev)?'':'。';
+    })
+    .replace(/([，。！？；、])\1+/g,'$1')
+    .replace(/,+/g,'，').replace(/\?+/g,'？').replace(/!+/g,'！').replace(/;+/g,'；')
+    .replace(/\s+([，。！？；、])/g,'$1').replace(/([，。！？；、])\s+/g,'$1')
+    .trim();
+  if(text&&!/[。！？…]$/.test(text))text+='。';
+  return text;
+}
+function polishDraftCopy(fallbackReason){
+  var draft=currentCopyDraft();
+  if(!draft){smartGenerateCopy();return;}
+  var req=$('ai-req').value.trim();
+  var r=parseRequirements(req);
+  var seconds=r.targetSec||totalDuration()||30;
+  var category=currentCopyCategory();
+  var useCloud=cloudAiOn();
+  var note=fallbackReason||(clips.length?'这次没有结合视频画面，只润色你的草稿。':'还没有导入视频，这次只润色你的草稿，不结合画面。');
+  setCopyBasis('✍️ <b>以你的草稿为准润色</b>'+(category?'，按「'+escapeHtml(category)+'」类别调整语气':'')+'，保留原意和关键信息。'+escapeHtml(note));
+  setStatus('ai-auto-status',(useCloud?'✍️ 云端AI正在润色你的草稿，首次可能需等约1分钟唤醒…':'✍️ 云端AI已关闭，正在本地整理你的草稿断句…')+'<br>'+escapeHtml(note),'');
+  var request=useCloud?cloudFetch('/api/polish-copy',{
+    draft:draft,requirement:req,category:category,durationSec:Math.round(seconds)
+  }):Promise.resolve(null);
+  request.then(function(d){
+    var cloudText=d&&d.text?trimIncompleteTail(d.text):'';
+    var text=cloudText||localPolishCopy(draft);
+    $('ai-script').value=text;$('script-text').value=text;
+    var target=Math.round(seconds*3);
+    var lengthNote=text.length<target*0.55?'草稿信息较少，为不瞎编没有硬凑时长，可再补充细节后重新润色。':
+      (text.length>target*1.35?'草稿较长，已尽量保留关键信息；字幕可能偏密，可删减后再润色。':'长度与约 '+fmt(seconds)+' 秒视频基本匹配。');
+    setCopyBasis('✅ <b>根据你的草稿润色</b>'+(category?' + 「'+escapeHtml(category)+'」类别':'')+'生成，保留原意和关键信息。'+escapeHtml(note));
+    setStatus('ai-auto-status','✍️ 润色完成（'+(cloudText?'云端AI（DeepSeek）润色':(useCloud?'云端AI暂时没响应，已本地断句整理':'本地断句整理'))+'，共 '+text.length+' 字）。'+lengthNote+'可继续编辑，再点「AI 开始剪辑」或「一键上字幕」。','ok');
+  }).catch(function(){
+    var text=localPolishCopy(draft);
+    $('ai-script').value=text;$('script-text').value=text;
+    setStatus('ai-auto-status','✍️ 云端润色没响应，已本地整理草稿断句，共 '+text.length+' 字。','ok');
+  });
+}
+function generateCategoryCopy(fallbackReason){
   var req=$('ai-req').value.trim();
   var r=parseRequirements(req);
   var seconds=r.targetSec||totalDuration()||30;
@@ -3148,90 +3211,259 @@ function generateCopy(){
   copySeed++;
   var seed=copySeed*31+req.length;
   var useCloud=cloudAiOn();
-  if(useCloud)setStatus('ai-auto-status','☁️ 云端AI生成中，首次可能需等约1分钟唤醒…','');
+  var blindNote=fallbackReason||(currentCopyDraft()?'你选的是「不看视频，按类别写」，上方草稿这次没有被使用，也没有参考画面。':(clips.length?'你选的是「不看视频，按类别写」，所以没有参考已导入的画面。':'还没有导入视频，这次只能按类别/要求写。'));
+  setCopyBasis('⚠️ <b>未看视频画面</b>，只根据'+(category?'「'+escapeHtml(category)+'」类别':'通用风格')+(req?'和剪辑要求':'')+'生成。'+escapeHtml(blindNote)+' 文案可能与视频内容无关；导入视频后点「👁️ AI看视频写文案（推荐）」会贴合画面。');
+  if(useCloud)setStatus('ai-auto-status','✨ 正在不看视频、只按类别生成文案，首次可能需等约1分钟唤醒…<br>⚠️ 这版可能和视频画面无关。','');
+  else setStatus('ai-auto-status','✨ 云端AI已关闭，正在本地按类别生成文案…<br>⚠️ 没看视频画面，文案可能与视频无关。','');
   cloudGenerateCopy(req,style,seconds,category).then(function(cloudText){
     var text=cloudText||buildLocalCopy(style,seconds,seed);
     $('ai-script').value=text;$('script-text').value=text;
-    var how=cloudText?('☁️ 云端AI（DeepSeek）'+(category?'按「'+category+'」类别':'')+'生成'):(useCloud?'云端AI暂时没响应，已自动用本地生成':'本地智能生成（云端AI已关闭）');
-    setStatus('ai-auto-status','✨ 文案已生成（'+how+'，按约 '+fmt(seconds)+' 秒配字幕，共 '+text.length+' 字）。可直接编辑，再点「AI 开始剪辑」或「一键上字幕」；不满意再点一次换一版。','ok');
+    var how=cloudText?('☁️ 云端AI（DeepSeek）'+(category?'按「'+category+'」类别':'按要求')+'生成'):(useCloud?'云端AI暂时没响应，已自动用本地生成':'本地生成（云端AI已关闭）');
+    setStatus('ai-auto-status','✨ 文案已生成（'+how+'，<b>未看视频画面</b>，按约 '+fmt(seconds)+' 秒配字幕，共 '+text.length+' 字）。<br>⚠️ '+escapeHtml(blindNote)+' 这版可能和视频无关。想要贴合画面，请点「👁️ AI看视频写文案（推荐）」。','ok');
   });
 }
+function generateCopy(){generateCategoryCopy('');}
 function applyAiScript(){
   var text=$('ai-script').value.trim();
-  if(!text){setStatus('ai-auto-status','先填文案，或点「✨ AI生成文案」。','err');return;}
+  if(!text){setStatus('ai-auto-status','先填文案，或导入视频后点「👁️ AI看视频写文案（推荐）」。','err');return;}
   $('script-text').value=text;
   if(!clips.length){setStatus('ai-auto-status','文案已就绪，导入视频后点 AI 开始剪辑即可上字幕。','');return;}
   scriptToSubtitles();
   setStatus('ai-auto-status','💬 字幕已上轴，共 '+subs.length+' 条，播放预览看看。','ok');
 }
 /* ---------- 👁️ AI 看视频写文案：抽帧发云端视觉模型 ---------- */
-function grabFrame(clip,timeSec){
+function frameQualityScore(canvas){
+  try{
+    var w=canvas.width,h=canvas.height,data=canvas.getContext('2d').getImageData(0,0,w,h).data;
+    var gray=new Float32Array(w*h),sum=0,sumSq=0;
+    for(var i=0,p=0;i<data.length;i+=4,p++){
+      var lum=(0.2126*data[i]+0.7152*data[i+1]+0.0722*data[i+2])/255;
+      gray[p]=lum;sum+=lum;sumSq+=lum*lum;
+    }
+    var mean=sum/Math.max(1,w*h);
+    var variance=Math.max(0,sumSq/Math.max(1,w*h)-mean*mean);
+    var std=Math.sqrt(variance),grad=0,gradCount=0;
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+      var idx=y*w+x;
+      if(x+1<w){grad+=Math.abs(gray[idx]-gray[idx+1]);gradCount++;}
+      if(y+1<h){grad+=Math.abs(gray[idx]-gray[idx+w]);gradCount++;}
+    }
+    grad=gradCount?grad/gradCount:0;
+    var exposure=1-Math.min(1,Math.abs(mean-0.5)/0.5);
+    var contrast=Math.min(1,std/0.22);
+    var detail=Math.min(1,grad/0.075);
+    var score=exposure*0.32+contrast*0.30+detail*0.38;
+    if(mean<0.04)score*=0.04;       /* 黑帧 */
+    else if(mean>0.96)score*=0.08;  /* 过曝/白帧 */
+    else if(mean<0.10||mean>0.90)score*=0.45;
+    if(std<0.02)score*=0.18;        /* 纯色/转场帧 */
+    if(grad<0.006)score*=0.45;      /* 模糊或静止画面 */
+    return score;
+  }catch(e){return 0;}
+}
+function captureScoredFrame(video){
+  var srcW=Math.max(1,video.videoWidth||16),srcH=Math.max(1,video.videoHeight||9);
+  var w=512,h=Math.max(2,Math.round(512*srcH/srcW));
+  var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  cv.getContext('2d').drawImage(video,0,0,w,h);
+  var qw=160,qh=Math.max(2,Math.round(160*srcH/srcW));
+  var qc=document.createElement('canvas');qc.width=qw;qc.height=qh;
+  qc.getContext('2d').drawImage(cv,0,0,qw,qh);
+  return {image:cv.toDataURL('image/jpeg',0.72),score:frameQualityScore(qc)};
+}
+function avoidWasteTime(clip,timeSec){
+  if(!clip.waste||!clip.waste.length)return timeSec;
+  var lo=clip.start||0,hi=clip.end||clip.duration||timeSec;
+  for(var i=0;i<clip.waste.length;i++){
+    var seg=clip.waste[i];
+    if(timeSec>=seg.start&&timeSec<=seg.end){
+      var after=Math.min(hi-0.05,seg.end+0.12),before=Math.max(lo+0.05,seg.start-0.12);
+      return after>seg.end?after:before;
+    }
+  }
+  return timeSec;
+}
+function grabBestFrame(clip,clipIndex,slot,totalSlots){
   return new Promise(function(resolve){
     var v=document.createElement('video');
-    v.src=(clip.proxyReady&&clip.proxyUrl)?clip.proxyUrl:clip.url;v.muted=true;v.playsInline=true;v.preload='metadata';
-    var done=false;
-    function finish(val){if(done)return;done=true;try{v.removeAttribute('src');v.load();}catch(e){}resolve(val);}
-    var timer=setTimeout(function(){finish(null);},8000);
-    v.addEventListener('loadedmetadata',function(){
-      try{v.currentTime=Math.max(0,Math.min(timeSec,(v.duration||1)-0.05));}catch(e){clearTimeout(timer);finish(null);}
+    v.src=(clip.proxyReady&&clip.proxyUrl)?clip.proxyUrl:clip.url;
+    v.muted=true;v.playsInline=true;v.preload='metadata';
+    var start=clip.start||0,end=clip.end||clip.duration||0,span=Math.max(0.1,end-start);
+    var fractions=totalSlots===2?(slot===0?[0.16,0.25,0.34]:[0.66,0.75,0.84]):[0.36,0.50,0.64];
+    /* 短片段候选太接近时去重，避免重复 seek 同一帧 */
+    var times=[];
+    fractions.forEach(function(f){
+      var t=avoidWasteTime(clip,start+span*f);
+      t=Math.max(start+0.03,Math.min(end-0.03,t));
+      if(!times.some(function(x){return Math.abs(x-t)<0.12;}))times.push(t);
     });
-    v.addEventListener('seeked',function(){
-      clearTimeout(timer);
-      try{
-        var w=512,h=Math.max(2,Math.round(512*(v.videoHeight||9)/Math.max(1,v.videoWidth||16)));
-        var cv=document.createElement('canvas');cv.width=w;cv.height=h;
-        cv.getContext('2d').drawImage(v,0,0,w,h);
-        finish(cv.toDataURL('image/jpeg',0.65));
-      }catch(e){finish(null);}
-    });
-    v.addEventListener('error',function(){clearTimeout(timer);finish(null);});
+    var best=null,finished=false;
+    function finish(){
+      if(finished)return;finished=true;
+      try{v.removeAttribute('src');v.load();}catch(e){}
+      resolve(best);
+    }
+    function seekTo(timeSec){
+      return new Promise(function(done){
+        var settled=false;
+        function ok(){if(settled)return;settled=true;clearTimeout(timer);v.removeEventListener('seeked',ok);done(true);}
+        function fail(){if(settled)return;settled=true;clearTimeout(timer);v.removeEventListener('seeked',ok);done(false);}
+        var timer=setTimeout(fail,4500);
+        v.addEventListener('seeked',ok);
+        try{
+          var target=Math.max(0,Math.min(timeSec,Math.max(0,(v.duration||end||1)-0.05)));
+          if(v.readyState>=2&&Math.abs((v.currentTime||0)-target)<0.02){ok();return;}
+          v.currentTime=target;
+        }catch(e){fail();}
+      });
+    }
+    function waitMetadata(){
+      return new Promise(function(done){
+        if(v.readyState>=1){done(true);return;}
+        var settled=false;
+        function ok(){if(settled)return;settled=true;clearTimeout(timer);done(true);}
+        function fail(){if(settled)return;settled=true;clearTimeout(timer);done(false);}
+        var timer=setTimeout(fail,8000);
+        v.addEventListener('loadedmetadata',ok,{once:true});
+        v.addEventListener('error',fail,{once:true});
+      });
+    }
+    waitMetadata().then(function(ready){
+      if(!ready){finish();return;}
+      var chain=Promise.resolve();
+      times.forEach(function(t){
+        chain=chain.then(function(){return seekTo(t);}).then(function(ok){
+          if(!ok)return;
+          try{
+            var shot=captureScoredFrame(v);
+            if(shot.image&&(!best||shot.score>best.score)){
+              best={image:shot.image,score:shot.score,clipIndex:clipIndex,clipNumber:clipIndex+1,time:t,slot:slot,totalSlots:totalSlots};
+            }
+          }catch(e){}
+          return yieldToBrowser(10);
+        });
+      });
+      chain.then(finish).catch(finish);
+    }).catch(finish);
   });
 }
 function extractClipFrames(){
-  var ready=clips.filter(function(c){return c.ready&&!c.error;});
-  var perClip=ready.length<=4?2:1; /* 总数控制在 8 张内 */
+  var ready=[];
+  clips.forEach(function(c,i){if(c.ready&&!c.error)ready.push({clip:c,index:i});});
+  var selected=ready,perClip=1;
+  if(ready.length<=4){perClip=2;}
+  else if(ready.length>8){
+    /* 片段超过上限时均匀抽取代表片段，而不是只看前 8 段 */
+    selected=[];var seen={};
+    for(var i=0;i<8;i++){
+      var pos=Math.round(i*(ready.length-1)/7);
+      if(!seen[pos]){seen[pos]=1;selected.push(ready[pos]);}
+    }
+  }
   var jobs=[];
-  ready.slice(0,8).forEach(function(c){
-    var span=Math.max(0.1,(c.end||c.duration)-c.start);
-    var times=perClip===2?[c.start+span*0.25,c.start+span*0.75]:[c.start+span*0.5];
-    times.forEach(function(t){jobs.push([c,t]);});
+  selected.forEach(function(item){
+    for(var slot=0;slot<perClip;slot++)jobs.push({clip:item.clip,index:item.index,slot:slot,totalSlots:perClip});
   });
-  /* 逐张抽帧，不再 8 个临时 video 同时解码抢资源 */
   var frames=[],chain=Promise.resolve();
   jobs.slice(0,8).forEach(function(job){
-    chain=chain.then(function(){return grabFrame(job[0],job[1]);}).then(function(f){if(f)frames.push(f);return yieldToBrowser(16);});
+    chain=chain.then(function(){return grabBestFrame(job.clip,job.index,job.slot,job.totalSlots);})
+      .then(function(frame){if(frame&&frame.image)frames.push(frame);return yieldToBrowser(16);});
   });
-  return chain.then(function(){return frames.slice(0,8);});
+  return chain.then(function(){
+    frames.sort(function(a,b){return a.clipIndex-b.clipIndex||a.slot-b.slot;});
+    var represented={};frames.forEach(function(f){represented[f.clipIndex]=1;});
+    return {frames:frames,representedClips:Object.keys(represented).length,totalClips:ready.length};
+  });
 }
-function visionGenerateCopy(){
-  if(!clips.length){setStatus('ai-auto-status','先上传视频，AI 才能看画面写文案。','err');return;}
-  if(!cloudAiOn()){setStatus('ai-auto-status','👁️ 看视频写文案需要云端AI：请打开下面的云端AI开关再点。','err');return;}
+function smartGenerateCopy(){
+  var draft=currentCopyDraft();
+  var ready=clips.filter(function(c){return c.ready&&!c.error;});
+  /* 有草稿优先润色：已导入且云端开启时结合画面，否则只润色文字，绝不丢掉用户原意改成类别套话 */
+  if(draft){
+    if(ready.length&&cloudAiOn())visionGenerateCopy(draft);
+    else if(clips.length&&!ready.length)polishDraftCopy('视频还在读取中，这次先只润色草稿；读好后再点一次可结合画面。');
+    else if(!cloudAiOn())polishDraftCopy('云端AI已关闭，无法结合截图识别，只能本地整理草稿。');
+    else polishDraftCopy('还没有导入视频，这次只润色你的草稿，不结合画面。');
+    return;
+  }
+  if(!clips.length){
+    setCopyBasis('⚠️ <b>还没有导入视频，也没写草稿</b>，AI 没法看画面。先去第①步导入视频，或在上方写一句想法/草稿让 AI 润色；如果现在点右侧「不看视频，按类别写」，写出来可能和视频一点关系都没有。');
+    setStatus('ai-auto-status','⚠️ 还没导入视频，也没写草稿。先导入视频后点「👁️ AI看视频写文案（推荐）」，或先写一句想法让 AI 润色。<br>右侧按钮是不看视频按类别瞎写，可能与视频无关。','err');
+    return;
+  }
+  if(!ready.length){
+    setCopyBasis('⏳ 视频还在读取中，读好后再点推荐按钮，AI 才能截取清晰画面写文案。');
+    setStatus('ai-auto-status','视频还在读取中，稍等一两秒再点「👁️ AI看视频写文案（推荐）」。','err');
+    return;
+  }
+  if(!cloudAiOn()){
+    generateCategoryCopy('云端AI已关闭，无法把截图发给视觉模型识别，只能本地按类别写。');
+    return;
+  }
+  visionGenerateCopy('');
+}
+function visionGenerateCopy(draft){
+  draft=String(draft||'').trim();
+  var ready=clips.filter(function(c){return c.ready&&!c.error;});
+  if(!clips.length){smartGenerateCopy();return;}
+  if(!ready.length){
+    if(draft)polishDraftCopy('视频还在读取中，这次先只润色草稿；读好后再点一次可结合画面。');
+    else setStatus('ai-auto-status','视频还在读取中，稍等一两秒再点。','err');
+    return;
+  }
+  if(!cloudAiOn()){
+    if(draft)polishDraftCopy('云端AI已关闭，无法把截图发给视觉模型识别，只能本地整理草稿。');
+    else generateCategoryCopy('云端AI已关闭，无法把截图发给视觉模型识别，只能本地按类别写。');
+    return;
+  }
   var req=$('ai-req').value.trim();
   var r=parseRequirements(req);
   var seconds=r.targetSec||totalDuration()||30;
   var category=currentCopyCategory();
-  setStatus('ai-auto-status','👁️ 正在截取视频画面（每段1–2张小图）…','');
-  extractClipFrames().then(function(frames){
+  setCopyBasis((draft?'✍️ <b>以你的草稿为准</b>，正在从 ':'👁️ 正在从 ')+ready.length+' 段视频中段挑清晰帧截图（避开黑帧、过曝、模糊和转场帧），再结合'+(category?'「'+escapeHtml(category)+'」类别':'所选风格')+(req?'和剪辑要求':'')+(draft?'润色，保留原意和关键信息。':'写文案。')+'只发截图和文字，不发视频。');
+  setStatus('ai-auto-status','👁️ 正在从每段视频中段挑清晰画面截图…','');
+  extractClipFrames().then(function(result){
+    var frames=result.frames||[];
     if(!frames.length){
-      setStatus('ai-auto-status','没能截到视频画面（浏览器解码问题），已改用按类别生成。','err');
-      generateCopy();return;
+      if(draft)polishDraftCopy('没能截到清晰的视频画面（浏览器解码问题），这次只润色你的草稿。');
+      else generateCategoryCopy('没能截到清晰的视频画面（浏览器解码问题），只能改用按类别写。');
+      return;
     }
-    setStatus('ai-auto-status','👁️ 已截 '+frames.length+' 张画面，云端AI识别中，首次可能需等约1分钟唤醒…','');
-    return cloudFetch('/api/vision-copy',{images:frames,requirement:req,category:category,durationSec:Math.round(seconds)})
-      .then(function(d){
-        if(d&&d.text){
-          var text=trimIncompleteTail(d.text);
-          $('ai-script').value=text;$('script-text').value=text;
-          setStatus('ai-auto-status','👁️ 文案已生成（云端AI看了 '+frames.length+' 张视频截图'+(category?'，按「'+category+'」类别':'')+'，共 '+text.length+' 字）。可编辑，再点「AI 开始剪辑」或「一键上字幕」。','ok');
-        }else{
-          setStatus('ai-auto-status','云端AI识别暂时没响应，已改用按类别生成文案。','err');
-          generateCopy();
-        }
-      });
+    var represented=result.representedClips||frames.length,total=result.totalClips||ready.length;
+    var frameLabels=frames.map(function(f){
+      return '第'+f.clipNumber+'段'+(f.totalSlots===2?(f.slot===0?'前半段':'后半段'):'中段');
+    });
+    var visualBasis=(represented<total?('从 '+total+' 段视频中均匀抽取 '+represented+' 段、共 '+frames.length+' 张代表性截图'):('根据 '+represented+' 段视频的 '+frames.length+' 张代表性截图'));
+    var basisText=(draft?('根据你的草稿 + '+visualBasis.replace(/^根据 /,'')):visualBasis)
+      +(category?' + 「'+category+'」类别':'')+(req?' + 剪辑要求':'')+(draft?'润色':'生成');
+    setCopyBasis('👁️ '+escapeHtml(basisText)+'。截图按视频顺序发送，只发小图和文字、不发视频。');
+    setStatus('ai-auto-status','👁️ 已挑好 '+frames.length+' 张清晰画面（覆盖 '+represented+'/'+total+' 段），云端AI正在'+(draft?'结合画面润色你的草稿':'看图写文案')+'，首次可能需等约1分钟唤醒…','');
+    return cloudFetch('/api/vision-copy',{
+      images:frames.map(function(f){return f.image;}),
+      frameLabels:frameLabels,
+      clipCount:represented,
+      totalClipCount:total,
+      draft:draft,
+      requirement:req,
+      category:category,
+      durationSec:Math.round(seconds)
+    }).then(function(d){
+      if(d&&d.text&&(!draft||d.polishedDraft===true)){
+        var text=trimIncompleteTail(d.text);
+        $('ai-script').value=text;$('script-text').value=text;
+        setCopyBasis('✅ <b>'+escapeHtml(basisText)+'</b>。'+(draft?'已保留你的原意和关键信息，并按截图顺序落到具体画面。':'AI 已按截图顺序写，文案应能对应画面里的人、物和场景。')+'不满意可改草稿后再点一次。');
+        setStatus('ai-auto-status',(draft?'✍️ 润色完成':'👁️ 文案已生成')+'（'+escapeHtml(basisText)+'，共 '+text.length+' 字）。可编辑，再点「AI 开始剪辑」或「一键上字幕」。','ok');
+      }else if(draft){
+        polishDraftCopy('云端AI结合画面润色暂时没响应，这次只按草稿文字润色。');
+      }else{
+        generateCategoryCopy('云端AI看图识别暂时没响应，只能改用按类别写。');
+      }
+    });
+  }).catch(function(){
+    if(draft)polishDraftCopy('截取或识别视频画面时出错，这次只按草稿文字润色。');
+    else generateCategoryCopy('截取或识别视频画面时出错，只能改用按类别写。');
   });
 }
-
-
 /*WASTE-PURE-START*/
 /* 废片段判定纯逻辑：samples=[{t,lum,diff,rms}]，dt=采样间隔秒，hasAudio=是否有可测音轨 */
 function classifyWaste(samples,dt,hasAudio){
