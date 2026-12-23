@@ -572,36 +572,123 @@ footer{font-size:14px;padding:18px 16px 30px}
 #copy-cat-tags .chip.sel{background:linear-gradient(135deg,#c9a45c,#e6c987);color:#1b2440;border-color:#c9a45c;font-weight:700}
 #copy-cat-custom{width:100%;margin:8px 0 10px}
 .vision-note{font-size:13.5px;line-height:1.6;opacity:.85}
+
+/* ===== v6 分步分页：简洁明了，手机优先 ===== */
+header.tool-hero{padding:12px 16px 10px}
+header.tool-hero .hero-inner{max-width:880px}
+header.tool-hero h1{font-size:21px;margin:0}
+header.tool-hero p{font-size:13px;line-height:1.5;margin-top:2px}
+.topbar-title{color:#fff;font-weight:750;font-size:16px;white-space:nowrap}
+main{display:block;max-width:880px;margin:0 auto;padding:10px 12px 24px}
+.flowbar{position:sticky;top:62px;z-index:55;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:8px;border-radius:18px;margin:0 0 10px}
+.flow-step{min-height:56px;padding:8px 2px;font-size:16px;font-weight:700;border-radius:14px;width:100%;margin:0;
+  background:var(--soft);color:var(--text);border:1.5px solid var(--border);box-shadow:none;line-height:1.25}
+.flow-step small{display:block;font-size:11.5px;font-weight:500;opacity:.65;margin-top:1px}
+.flow-step.on{background:linear-gradient(180deg,#24479f,#1e40af);color:#fff;border-color:var(--gold)}
+.flow-step.done{border-color:var(--gold)}
+.page{display:none}
+.page.show{display:block;animation:toolIn .22s ease}
+.page section{margin:0 0 14px;padding:22px 20px;border-radius:22px}
+.page section h2{font-size:21px;margin-bottom:8px}
+.page .desc{font-size:15px;line-height:1.7;margin-bottom:14px}
+.page label{font-size:15.5px;font-weight:650;margin:16px 0 8px}
+.page textarea{font-size:16.5px;line-height:1.8;padding:15px 16px;border-radius:16px;width:100%;box-sizing:border-box}
+.page button{min-height:54px;font-size:16.5px;border-radius:16px;padding:13px 18px}
+.page .mini{min-height:48px;padding:11px 16px!important;font-size:15px!important}
+.page select{min-height:54px;font-size:16px;padding:12px 14px;border-radius:14px;width:100%}
+.page input[type=text],.page input[type=number]{min-height:52px;font-size:16px;padding:12px 14px;border-radius:14px;box-sizing:border-box}
+.page input[type=range]{height:36px;width:100%}
+.page input[type=color]{width:64px;height:48px}
+.page .chip{width:auto;margin:0}
+.next-bar{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin:4px 0 14px}
+.next-bar button{margin:0;width:100%}
+.next-bar.single{grid-template-columns:1fr}
+.next-bar .next-main{background:linear-gradient(180deg,#d8b978,#c9a45c);color:#1c1917;font-weight:800;border:none}
+.next-bar .next-sub{background:var(--card);color:var(--text);border:1.5px solid var(--border);box-shadow:none}
+.page-hint{background:var(--soft);border:1px dashed var(--gold);border-radius:14px;padding:12px 16px;
+  font-size:15px;line-height:1.6;margin:0 0 14px;display:none}
+.page-hint.show{display:block}
+/* 迷你预览条：不再巨型吸顶 */
+#preview-section{padding:12px 14px;margin:0 0 10px;border-radius:18px}
+#preview-section .preview-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:15px}
+#preview-section .preview-h button{min-height:40px;padding:7px 14px;font-size:13.5px;border-radius:999px;
+  background:var(--soft);color:var(--text);border:1px solid var(--border);box-shadow:none;width:auto;margin:0}
+.vid-stage{padding:10px;border-radius:16px}
+#preview-canvas{max-width:100%;max-height:200px;width:auto;height:auto;border-radius:12px;cursor:pointer}
+body.preview-big #preview-canvas{max-height:62vh}
+body.preview-collapsed .vid-stage{display:none}
+.stage-empty{padding:18px 10px;font-size:15px;line-height:1.7}
+.transport{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.transport button{min-height:48px;padding:10px 18px;font-size:15px;border-radius:14px;width:auto;margin:0;flex:0 0 auto}
+.transport input[type=range]{flex:1 1 90px;min-width:70px;height:32px}
+#time-label{font-size:13.5px;white-space:nowrap}
+/* 时间轴移到导入页：浅色底适配 */
+#timeline-wrap{margin-top:16px;text-align:left}
+.tl-head{color:var(--muted);font-size:14px}
+.tl-empty{color:var(--muted);font-size:14.5px;padding:16px 4px}
+.tl-clip{height:80px;min-width:80px}
+/* 微调二级网格 3列2行 */
+.tune-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.tune-btn{min-height:62px;font-size:16.5px;font-weight:700;border-radius:16px;background:var(--card);
+  color:var(--text);border:1.5px solid var(--border);box-shadow:var(--shadow-sm);width:100%;margin:0;padding:10px 4px}
+.tune-btn.on{background:#17233f;border-color:var(--gold);color:#fff}
+.tab-panel{display:none}
+.tab-panel.show{display:block;animation:toolIn .2s ease}
+.drop{padding:36px 18px;border-radius:20px;font-size:15.5px;line-height:1.8;text-align:center}
+.drop b{font-size:19px}
+.clip-card{padding:16px;margin-top:12px;border-radius:18px}
+.clip-thumb{width:150px;height:94px;border-radius:12px}
+#export-btn{width:100%;min-height:64px;font-size:19px;font-weight:800}
+@media(max-width:640px){
+  .tool-topbar{padding:8px 10px;gap:6px}
+  .back-btn{min-height:44px;padding:8px 12px;font-size:14px}
+  .topbar-title{display:none}
+  .topbar-actions .tip-btn{min-height:44px;padding:8px 12px;font-size:14px}
+  header.tool-hero{padding:10px 14px 8px}
+  header.tool-hero h1{font-size:19px}
+  header.tool-hero p{font-size:12.5px}
+  main{padding:8px 10px 20px}
+  .flowbar{top:60px;gap:6px;padding:6px;border-radius:16px}
+  .flow-step{min-height:54px;font-size:15px;border-radius:12px}
+  .page section{padding:18px 15px;border-radius:18px}
+  #preview-canvas{max-height:180px}
+  body.preview-big #preview-canvas{max-height:56vh}
+  .clip-thumb{width:100%;height:170px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .sub-row{grid-template-columns:72px 72px 1fr 46px;gap:8px}
+  .tune-btn{min-height:58px;font-size:15.5px}
+  .chip{min-height:48px;padding:11px 16px;font-size:15px}
+}
 </style>
 </head>
 <body>
 <div class="tool-topbar">
   <a class="back-btn" href="index.html">← 返回工具箱</a>
-  <div class="topbar-actions"><button class="tip-btn" onclick="openTip()">☕ 打赏作者</button><button class="tip-btn" onclick="shareSite()">📤 分享</button></div>
+  <span class="topbar-title">🎬 视频轻剪辑</span>
+  <div class="topbar-actions"><button class="tip-btn" onclick="openTip()">☕ 打赏</button></div>
 </div>
 <header class="tool-hero"><div class="hero-inner">
   <h1>🎬 视频轻剪辑</h1>
   <p>上传视频 → 写要求 → AI自动剪辑出片 · 🔒 本地处理不上传</p>
 </div></header>
 <main>
-  <div class="flowbar" id="flowbar">
-    <button type="button" class="flow-step" onclick="document.getElementById('video-input').click()">① 上传</button><span class="flow-arrow">→</span>
-    <button type="button" class="flow-step" onclick="focusReq()">② 要求</button><span class="flow-arrow">→</span>
-    <button type="button" class="flow-step" onclick="focusScript()">③ 文案</button><span class="flow-arrow">→</span>
-    <button type="button" class="flow-step flow-ai" onclick="aiAutoEdit()">✨ ④ AI剪辑</button><span class="flow-arrow">→</span>
-    <button type="button" class="flow-step flow-export" onclick="exportVideo()">📤 ⑤ 导出</button>
-    <span class="flow-privacy">🔒 本地处理不上传</span>
-  </div>
+  <nav class="flowbar" id="flowbar" aria-label="剪辑步骤">
+    <button type="button" class="flow-step on" data-page="1" onclick="showPage(1)">① 导入<small>选视频</small></button>
+    <button type="button" class="flow-step" data-page="2" onclick="showPage(2)">② AI剪辑<small>写要求</small></button>
+    <button type="button" class="flow-step" data-page="3" onclick="showPage(3)">③ 微调<small>改细节</small></button>
+    <button type="button" class="flow-step" data-page="4" onclick="showPage(4)">④ 导出<small>下载成片</small></button>
+  </nav>
 
 
   <section class="wide" id="ai-auto-section" style="border:1.5px solid var(--gold);box-shadow:0 18px 40px -18px rgba(201,164,92,.55)">
     <h2>🤖 AI 自动剪辑</h2>
     <p class="desc">写一句话要求，自动裁剪、去废片段、调色、转场、字幕、配乐。☁️ 云端AI已接通（DeepSeek）理解要求、生成文案，视频仍只在本地处理不上传。</p>
     <div class="grid2">
-      <button type="button" onclick="document.getElementById('video-input').click()">📂 ① 上传多段视频（可多选）</button>
-      <button type="button" class="ghost" onclick="document.getElementById('clips-section').scrollIntoView({behavior:'smooth'})">🎞️ 查看已导入片段</button>
+      <button type="button" onclick="showPage(1)">📂 去第①步导入视频</button>
+      <button type="button" class="ghost" onclick="showPage(1)">🎞️ 查看已导入片段</button>
     </div>
-    <label>② 剪辑要求（用一句话说清想要的效果）</label>
+    <label>剪辑要求（用一句话说清想要的效果）</label>
     <textarea id="ai-req" rows="3" placeholder="例如：剪成30秒竖屏快剪，节奏快，暖色调，适合发抖音"></textarea>
     <div class="chips" id="ai-req-tags">
       <button type="button" class="chip" onclick="fillReq(this)">📱 抖音快剪</button>
@@ -613,7 +700,7 @@ footer{font-size:14px;padding:18px 16px 30px}
       <button type="button" class="chip" onclick="fillReq(this)">✈️ 旅行风光</button>
       <button type="button" class="chip" onclick="fillReq(this)">🏃 运动燃向</button>
     </div>
-    <label>③ 字幕文案（可粘贴，或让 AI 生成）</label>
+    <label>字幕文案（可粘贴，或让 AI 生成）</label>
     <div class="copy-cat-label">先选文案类别（或自己写类别），AI 按这个类别的风格写：</div>
     <div class="chips" id="copy-cat-tags">
       <button type="button" class="chip" data-cat="旅行Vlog" data-style="travel" onclick="selectCopyCat(this)">✈️ 旅行Vlog</button>
@@ -643,16 +730,16 @@ footer{font-size:14px;padding:18px 16px 30px}
     <div class="switch-row"><input type="checkbox" id="auto-waste" checked><span>🧹 AI剪辑时自动去掉废片段（静音 / 黑屏 / 静止画面 / 过曝）</span>
       <button type="button" class="mini" onclick="detectWasteOnly()">🔍 先检测看看</button></div>
     <div class="status" id="waste-status"></div>
-    <button type="button" class="ai-btn" id="ai-auto-btn" style="width:100%;padding:16px!important;font-size:17px" onclick="aiAutoEdit()">✨ ④ AI 开始剪辑</button>
+    <button type="button" class="ai-btn" id="ai-auto-btn" style="width:100%;padding:16px!important;font-size:17px" onclick="aiAutoEdit()">✨ AI 开始剪辑</button>
     <div class="status" id="ai-auto-status"></div>
   </section>
 
-  <section class="wide">
-    <h2 class="preview-h">🖥️ 预览</h2>
+  <section class="wide" id="preview-section">
+    <h2 class="preview-h"><span>🖥️ 预览</span><span><button type="button" onclick="togglePreviewBig(this)">⛶ 放大</button> <button type="button" onclick="togglePreviewCollapse(this)">收起</button></span></h2>
     
     <div class="vid-stage">
-      <div class="stage-empty" id="stage-empty">还没有导入视频<br>先在下面导入片段，这里会出现预览画面</div>
-      <canvas id="preview-canvas" width="1280" height="720" style="display:none"></canvas>
+      <div class="stage-empty" id="stage-empty">还没有导入视频<br>在下面点大按钮选视频，这里会出现预览</div>
+      <canvas id="preview-canvas" width="1280" height="720" style="display:none" title="点击放大/缩小预览" onclick="togglePreviewBig()"></canvas>
       <div class="transport">
         <button type="button" id="play-btn" onclick="togglePlay()">▶️ 播放预览</button>
         <button type="button" class="ghost" onclick="stopPreview()">⏹ 停止</button>
@@ -667,8 +754,8 @@ footer{font-size:14px;padding:18px 16px 30px}
   </section>
 
   <section class="wide" id="clips-section">
-    <h2>🎞️ 片段（手动裁剪）</h2>
-    <p class="desc">多选导入，↑↓ 调顺序，滑杆裁剪。</p>
+    <h2>① 导入视频</h2>
+    <p class="desc">点下面大按钮选视频（可多选）。导入后可调顺序、裁剪每段的开始和结束。</p>
     <div class="drop" id="drop-zone" onclick="document.getElementById('video-input').click()">
       <b>📂 点击选择视频，或拖到这里</b><br>支持多选 · 本地处理不上传
     </div>
@@ -1468,7 +1555,7 @@ function analyzeGrade(){
   return g;
 }
 async function aiAutoEdit(){
-  if(!clips.length){setStatus('ai-auto-status','先点「① 上传多段视频」导入素材，再开始 AI 剪辑。','err');return;}
+  if(!clips.length){setStatus('ai-auto-status','先去第①步「导入」选视频，再开始 AI 剪辑。','err');return;}
   if(clips.some(function(c){return !c.ready&&!c.error;})){setStatus('ai-auto-status','视频还在读取中，稍等一两秒再点。','err');return;}
   var reqText=$('ai-req').value.trim(),script=$('ai-script').value.trim();
   var r=parseRequirements(reqText);
@@ -1664,7 +1751,7 @@ function exportVideo(){
     $('export-note').textContent='';
   };
   playState.exporting=true;
-  document.querySelectorAll('main section').forEach(function(s){s.classList.add('exporting');});
+  document.querySelectorAll('main section').forEach(function(s){s.classList.add('exporting');});var fb=$('flowbar');if(fb)fb.classList.add('exporting');
   $('export-btn').disabled=true;$('export-btn').textContent='⏳ 导出中…';
   $('progress-wrap').style.display='block';updateExportProgress(0);
   setStatus('export-status','开始实时录制，时长约 '+fmt(totalDuration())+' 秒。导出期间不要切后台。','');
@@ -1673,7 +1760,7 @@ function exportVideo(){
 }
 function finishExport(){
   playState.exporting=false;
-  document.querySelectorAll('main section').forEach(function(s){s.classList.remove('exporting');});
+  document.querySelectorAll('main section').forEach(function(s){s.classList.remove('exporting');});var fb2=$('flowbar');if(fb2)fb2.classList.remove('exporting');
   $('export-btn').disabled=false;$('export-btn').textContent='🎬 开始导出视频';
   updateExportProgress(1);
   setTimeout(function(){if(recorder&&recorder.state!=='inactive')recorder.stop();},350);
@@ -1684,34 +1771,126 @@ function downloadBlob(blob,name){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
 }
 
-/* ---------- v4 一屏工作台：布局重组 + 标签页 ---------- */
-function focusReq(){$('ai-req').scrollIntoView({behavior:'smooth',block:'center'});$('ai-req').focus();}
-function focusScript(){$('ai-script').scrollIntoView({behavior:'smooth',block:'center'});$('ai-script').focus();}
-(function buildStudio(){
+/* ---------- v6 分步分页：①导入 ②AI剪辑 ③微调 ④导出（只显隐分组，不动功能逻辑） ---------- */
+function focusReq(){showPage(2);setTimeout(function(){$('ai-req').focus();},60);}
+function focusScript(){showPage(2);setTimeout(function(){$('ai-script').focus();},60);}
+var currentPage=1;
+function showPage(n){
+  currentPage=n;
+  document.querySelectorAll('.page').forEach(function(pg){pg.classList.toggle('show',+pg.dataset.page===n);});
+  document.querySelectorAll('.flow-step').forEach(function(b){
+    var bp=+b.dataset.page;
+    b.classList.toggle('on',bp===n);
+    b.classList.toggle('done',bp<n);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(typeof drawFrame==='function')drawFrame();
+}
+function togglePreviewBig(btn){
+  var big=document.body.classList.toggle('preview-big');
+  if(btn)btn.textContent=big?'⛶ 缩小':'⛶ 放大';
+}
+function togglePreviewCollapse(btn){
+  var c=document.body.classList.toggle('preview-collapsed');
+  if(btn)btn.textContent=c?'展开预览':'收起';
+}
+function pageHint(pageId,text){
+  var h=document.querySelector('#'+pageId+' .page-hint');
+  if(h){h.innerHTML=text;h.classList.add('show');}
+}
+(function buildPages(){
   var main=document.querySelector('main');if(!main)return;
   var sections=Array.prototype.slice.call(main.querySelectorAll(':scope > section'));
-  if(sections.length<8)return;
-  var ai=sections[0],preview=sections[1],rest=sections.slice(2);
-  var studio=document.createElement('div');studio.className='studio';studio.id='studio';
-  var left=document.createElement('div');left.className='studio-left';
-  var right=document.createElement('div');right.className='studio-right';
-  main.insertBefore(studio,ai);
-  left.appendChild(preview);right.appendChild(ai);
-  var tabs=document.createElement('div');tabs.className='studio-tabs';tabs.id='studio-tabs';
-  var labels=['🎞️ 片段','✨ 优化','📐 画面','🔤 标题','💬 字幕','🎵 音乐','📤 导出'];
-  rest.forEach(function(sec,i){
-    var b=document.createElement('button');b.type='button';b.className='studio-tab'+(i===0?' on':'');
-    b.textContent=labels[i]||('功能'+(i+1));
+  if(sections.length<9)return;
+  var ai=sections[0],preview=sections[1],clipsSec=sections[2],
+      tuneSecs=sections.slice(3,8),exportSec=sections[8];
+  var flowbar=$('flowbar');
+  function mkPage(n,id){
+    var d=document.createElement('div');d.className='page'+(n===1?' show':'');
+    d.id=id;d.dataset.page=n;return d;
+  }
+  function hint(){var h=document.createElement('div');h.className='page-hint';return h;}
+  function nextBar(items){
+    var bar=document.createElement('div');bar.className='next-bar'+(items.length===1?' single':'');
+    items.forEach(function(it){
+      var b=document.createElement('button');b.type='button';b.className=it[2]||'next-sub';
+      b.textContent=it[0];b.onclick=it[1];bar.appendChild(b);
+    });
+    return bar;
+  }
+  /* 第1页 导入：片段区 + 时间轴 */
+  var p1=mkPage(1,'page-import');
+  p1.appendChild(hint());
+  p1.appendChild(clipsSec);
+  var tl=$('timeline-wrap');if(tl)clipsSec.appendChild(tl);
+  p1.appendChild(nextBar([['下一步：② AI剪辑 →',function(){showPage(2);},'next-main']]));
+  /* 第2页 AI剪辑 */
+  var p2=mkPage(2,'page-ai');
+  p2.appendChild(hint());
+  p2.appendChild(ai);
+  p2.appendChild(nextBar([
+    ['← 回导入',function(){showPage(1);}],
+    ['③ 微调 / ④ 导出 →',function(){showPage(3);},'next-main']
+  ]));
+  /* 第3页 微调：二级网格 + 面板（片段跳回第1页，其余5个面板在此切换） */
+  var p3=mkPage(3,'page-tune');
+  var tuneLabels=['🎞️ 片段','✨ 优化','📐 画面','🔤 标题','💬 字幕','🎵 音乐'];
+  var grid=document.createElement('div');grid.className='tune-grid';grid.id='tune-grid';
+  tuneLabels.forEach(function(lb,i){
+    var b=document.createElement('button');b.type='button';
+    b.className='tune-btn'+(i===1?' on':'');b.textContent=lb;
     b.onclick=function(){
-      tabs.querySelectorAll('.studio-tab').forEach(function(x){x.classList.toggle('on',x===b);});
-      rest.forEach(function(s2,j){s2.classList.toggle('show',j===i);});
+      if(i===0){showPage(1);return;}
+      grid.querySelectorAll('.tune-btn').forEach(function(x){x.classList.toggle('on',x===b);});
+      tuneSecs.forEach(function(sec,j){sec.classList.toggle('show',j===i-1);});
+      drawFrame();
     };
-    tabs.appendChild(b);
-    sec.classList.add('tab-panel');if(i===0)sec.classList.add('show');
+    grid.appendChild(b);
   });
-  right.appendChild(tabs);
-  rest.forEach(function(sec){right.appendChild(sec);});
-  studio.appendChild(left);studio.appendChild(right);
+  p3.appendChild(grid);
+  tuneSecs.forEach(function(sec,i){
+    sec.classList.add('tab-panel');if(i===0)sec.classList.add('show');
+    p3.appendChild(sec);
+  });
+  p3.appendChild(nextBar([
+    ['← 回 AI剪辑',function(){showPage(2);}],
+    ['下一步：④ 导出 →',function(){showPage(4);},'next-main']
+  ]));
+  /* 第4页 导出 */
+  var p4=mkPage(4,'page-export');
+  p4.appendChild(hint());
+  p4.appendChild(exportSec);
+  p4.appendChild(nextBar([
+    ['← 回微调',function(){showPage(3);}],
+    ['📤 分享这个工具',function(){shareSite();},'next-main']
+  ]));
+  var ad=$('ad-slot');if(ad)p4.appendChild(ad);
+  /* 组装：步骤条 → 迷你预览 → 当前页 */
+  var anchor=flowbar.nextSibling;
+  [p1,p2,p3,p4].forEach(function(pg){main.insertBefore(pg,anchor);});
+  main.insertBefore(preview,p1);
+  /* 流程引导：导入后提示去第2页；AI剪辑完成后提示微调/导出 */
+  var origAdd=window.addClips;
+  if(typeof origAdd==='function'){
+    window.addClips=function(files){
+      origAdd(files);
+      if(files&&files.length){
+        pageHint('page-import','✅ 已导入 <b>'+files.length+'</b> 个视频。调好顺序后，点下面「下一步：② AI剪辑」。');
+        pageHint('page-ai','✅ 素材已就绪：写一句剪辑要求，点「✨ AI 开始剪辑」。');
+      }
+    };
+  }
+  var origAi=window.aiAutoEdit;
+  if(typeof origAi==='function'){
+    window.aiAutoEdit=async function(){
+      await origAi();
+      var st=$('ai-auto-status');
+      if(st&&/AI 剪辑完成/.test(st.textContent)){
+        pageHint('page-tune','✅ AI 剪辑完成，正在播放预览。不满意在这里微调，满意就去第④步导出。');
+        pageHint('page-export','✅ AI 剪辑完成。确认预览没问题，点「开始导出视频」下载成片。');
+      }
+    };
+  }
 })();
 
 /* ---------- 时间轴条 ---------- */
