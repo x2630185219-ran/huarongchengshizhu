@@ -937,11 +937,21 @@ body.preview-collapsed .vid-stage{display:none}
       <button type="button" id="speech-btn" onclick="toggleSpeech()">🎙️ AI自动字幕（语音识别）</button>
     </div>
     <button type="button" class="ai-btn" id="whisper-btn" onclick="whisperSubtitles()" style="width:100%;margin-top:14px">🎙️ AI识别说话生成字幕（本地 Whisper）</button>
+    <div class="grid2" style="margin-top:10px;align-items:end">
+      <div><label>模型下载源（慢就换一个）</label>
+        <select id="whisper-source" onchange="setWhisperSource(this.value)">
+          <option value="auto">自动（国内镜像优先，失败回退官方）</option>
+          <option value="mirror">国内镜像 hf-mirror.com</option>
+          <option value="official">官方源 huggingface.co</option>
+        </select></div>
+      <p class="note" style="margin:0">首次要下约 43MB 模型，海外官方源在国内常很慢，所以默认走国内镜像；下过一次后浏览器缓存，之后免下载、离线可用。建议首次用 WiFi 下。</p>
+    </div>
     <div id="whisper-progress" style="display:none;margin-top:10px">
       <div id="whisper-progress-text" class="note" style="margin-top:0"></div>
       <div style="height:10px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:6px"><i id="whisper-progress-bar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#24479f,#c9a45c);transition:width .25s"></i></div>
+      <button type="button" id="whisper-cancel" onclick="cancelWhisperLoad()" style="margin-top:8px;display:none">✖️ 取消下载</button>
     </div>
-    <p class="note">🎙️ <b>AI识别说话</b>：直接听视频里的说话生成带时间轴的字幕，<b>音频不上传</b>，在你浏览器本地识别（开源 Whisper tiny 模型）。首次点击需联网下载模型约 40MB，之后浏览器缓存、离线也能用。中文准确率有限，嘈杂/口音重/背景音乐大时更差，生成后请逐条修正。旧的麦克风语音识别需 Chrome/Edge + 声音外放靠近麦克风。</p>
+    <p class="note">🎙️ <b>AI识别说话</b>：直接听视频里的说话生成带时间轴的字幕，<b>音频不上传</b>，在你浏览器本地识别（开源 Whisper tiny 模型）。<b>为什么首次慢：</b>要下载约 43MB 模型文件，官方源在海外、国内直连常只有几十 KB/s；已默认改走国内镜像并显示速度/预计剩余时间，镜像失败会自动回退官方源，也可手动切换。完整下过一次后模型缓存在浏览器里，之后打开免下载（清浏览器缓存后需重下；换下载源也会因缓存地址不同而重下）。中文准确率有限，嘈杂/口音重/背景音乐大时更差，生成后请逐条修正。旧的麦克风语音识别需 Chrome/Edge + 声音外放靠近麦克风。</p>
     <label>📍 字幕位置（预览和导出同步，自动记住）</label>
     <div class="chips" id="sub-pos-chips">
       <button type="button" class="chip" data-sub-pos="bottom" onclick="setSubPreset('bottom',this)">⬇️ 底部</button>
@@ -1815,35 +1825,138 @@ function stopSpeech(){
   $('speech-btn').textContent='🎙️ AI自动字幕（语音识别）';
 }
 /* ---------- Whisper 本地识别说话生成字幕（transformers.js，懒加载） ---------- */
-var whisperState={transcriber:null,loading:null,busy:false};
+var whisperState={transcriber:null,loading:null,busy:false,attempt:0,cancelLoad:null};
+var WHISPER_HOSTS={
+  mirror:{label:'国内镜像',host:'https://hf-mirror.com/'},
+  official:{label:'官方源',host:'https://huggingface.co/'}
+};
+/* q8 已是该模型最小组合：编码器约9.7MB+解码器约29.3MB+分词器等约4MB；
+   q4 解码器反而约83MB、fp16 合计约73MB，都更大，故不换。 */
+var WHISPER_EXPECTED_BYTES=44*1048576;
+function whisperSourcePref(){
+  try{return localStorage.getItem('video-whisper-source')||'auto';}catch(e){return 'auto';}
+}
+function setWhisperSource(v){
+  try{localStorage.setItem('video-whisper-source',v);}catch(e){}
+  setStatus('sub-status','模型下载源已切换为：'+(v==='mirror'?'国内镜像':v==='official'?'官方源':'自动（国内镜像优先）')+'。注意换源后缓存地址不同，可能需要重新下载模型。','ok');
+}
+function whisperHostOrder(){
+  var pref=whisperSourcePref();
+  if(pref==='mirror')return ['mirror','official'];
+  if(pref==='official')return ['official','mirror'];
+  /* 自动：上次成功用过的源优先（浏览器缓存按 URL 存，换源会重下）；
+     老用户之前从官方源下过，ready 标记在但没记录源时先试官方命中缓存；新用户镜像优先。 */
+  var used=null,ready=false;
+  try{used=localStorage.getItem('video-whisper-source-used');ready=localStorage.getItem('video-whisper-ready')==='1';}catch(e){}
+  if(used==='official'||(ready&&!used))return ['official','mirror'];
+  return ['mirror','official'];
+}
 function setWhisperProgress(pct,text){
   var box=$('whisper-progress');if(!box)return;
   box.style.display='block';
   if($('whisper-progress-text'))$('whisper-progress-text').innerHTML=text||'';
   if($('whisper-progress-bar'))$('whisper-progress-bar').style.width=Math.max(0,Math.min(100,Math.round(pct||0)))+'%';
 }
-function hideWhisperProgress(){var box=$('whisper-progress');if(box)box.style.display='none';}
+function hideWhisperProgress(){
+  var box=$('whisper-progress');if(box)box.style.display='none';
+  var cb=$('whisper-cancel');if(cb)cb.style.display='none';
+}
+function cancelWhisperLoad(){
+  if(whisperState.cancelLoad)whisperState.cancelLoad();
+}
+function fmtWhisperEta(sec){
+  if(!isFinite(sec)||sec<0)return '计算中';
+  if(sec<60)return '约 '+Math.max(1,Math.round(sec))+' 秒';
+  return '约 '+Math.floor(sec/60)+' 分 '+Math.round(sec%60)+' 秒';
+}
+function importTransformers(){
+  /* 库本身也走 CDN，jsDelivr 在国内偶尔慢，失败换 unpkg */
+  return import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1')
+    .catch(function(){return import('https://unpkg.com/@huggingface/transformers@3.5.1');});
+}
+function loadWhisperFrom(mod,sourceKey,attempt){
+  var files={},startedAt=Date.now(),lastAt=startedAt,lastLoaded=0,speed=0;
+  if(mod.env){
+    mod.env.allowLocalModels=false;
+    mod.env.useBrowserCache=true;
+    mod.env.remoteHost=WHISPER_HOSTS[sourceKey].host;
+    mod.env.remotePathTemplate='{model}/resolve/{revision}/';
+  }
+  setWhisperProgress(1,'⬇️ 正在从'+WHISPER_HOSTS[sourceKey].label+'下载本地识别模型（约 43MB，首次联网，之后缓存免下）…连接中');
+  var pipelinePromise=mod.pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{
+    dtype:'q8',device:'wasm',
+    progress_callback:function(p){
+      if(attempt!==whisperState.attempt)return;
+      if(p&&p.file&&p.total){files[p.file]={loaded:p.loaded||0,total:p.total};}
+      var loaded=0,knownTotal=0;
+      Object.keys(files).forEach(function(k){loaded+=files[k].loaded;knownTotal+=files[k].total;});
+      if(loaded>0){
+        var now=Date.now(),dt=(now-lastAt)/1000;
+        if(dt>=0.5&&loaded>lastLoaded){
+          var inst=(loaded-lastLoaded)/dt;
+          speed=speed?speed*0.7+inst*0.3:inst;
+          lastAt=now;lastLoaded=loaded;
+        }
+        var total=Math.max(knownTotal,Math.min(WHISPER_EXPECTED_BYTES,loaded+1048576));
+        if(knownTotal>WHISPER_EXPECTED_BYTES*0.9)total=knownTotal;
+        var pct=Math.min(99,loaded/total*100);
+        var speedText=speed>0?('，速度 '+(speed>=1048576?(speed/1048576).toFixed(2)+' MB/s':Math.round(speed/1024)+' KB/s')+'，预计还需 '+fmtWhisperEta((total-loaded)/speed)):'';
+        setWhisperProgress(pct,'⬇️ 正在从'+WHISPER_HOSTS[sourceKey].label+'下载本地识别模型… '+Math.round(pct)+'%（'+(loaded/1048576).toFixed(1)+' / 约 '+(total/1048576).toFixed(0)+'MB'+speedText+'）。下完一次后缓存免下，可点下方取消。');
+      }else if(p&&p.status==='ready'){
+        setWhisperProgress(100,'✅ 模型已就绪，准备识别…');
+      }
+    }
+  });
+  /* transformers.js 不支持 AbortSignal：取消=不再等待本次尝试（后台请求可能继续并写入缓存，下次更快） */
+  var cancelPromise=new Promise(function(_,reject){
+    whisperState.cancelLoad=function(){
+      if(attempt===whisperState.attempt){
+        whisperState.attempt++;
+        var err=new Error('已取消模型下载');err.whisperCancelled=true;reject(err);
+      }
+    };
+  });
+  return Promise.race([pipelinePromise,cancelPromise]).then(function(tr){
+    try{
+      localStorage.setItem('video-whisper-ready','1');
+      localStorage.setItem('video-whisper-source-used',sourceKey);
+    }catch(e){}
+    return tr;
+  });
+}
 function loadWhisper(){
   if(whisperState.transcriber)return Promise.resolve(whisperState.transcriber);
   if(whisperState.loading)return whisperState.loading;
-  var files={};
-  whisperState.loading=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1').then(function(mod){
-    if(mod.env){mod.env.allowLocalModels=false;mod.env.useBrowserCache=true;}
-    return mod.pipeline('automatic-speech-recognition','onnx-community/whisper-tiny',{
-      dtype:'q8',device:'wasm',
-      progress_callback:function(p){
-        if(p&&p.file&&p.total){files[p.file]={loaded:p.loaded||0,total:p.total};}
-        var loaded=0,total=0;
-        Object.keys(files).forEach(function(k){loaded+=files[k].loaded;total+=files[k].total;});
-        if(total>0)setWhisperProgress(loaded/total*100,'⬇️ 正在下载本地识别模型（约 40MB，首次联网，之后缓存离线可用）… '+Math.round(loaded/total*100)+'%（'+(loaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+'MB）');
-        else if(p&&p.status==='ready')setWhisperProgress(100,'✅ 模型已就绪，准备识别…');
+  var attempt=++whisperState.attempt;
+  var cancelBtn=$('whisper-cancel');if(cancelBtn)cancelBtn.style.display='inline-block';
+  whisperState.loading=importTransformers().then(function(mod){
+    var order=whisperHostOrder(),lastErr=null;
+    function tryNext(i){
+      if(attempt!==whisperState.attempt){
+        var err=new Error('已取消模型下载');err.whisperCancelled=true;throw err;
       }
-    });
+      if(i>=order.length)throw lastErr||new Error('模型下载失败');
+      return loadWhisperFrom(mod,order[i],attempt).catch(function(e){
+        if(e&&e.whisperCancelled)throw e;
+        lastErr=e;
+        if(i+1<order.length){
+          setWhisperProgress(1,'⚠️ '+WHISPER_HOSTS[order[i]].label+'下载失败，自动切换'+WHISPER_HOSTS[order[i+1]].label+'重试…');
+        }
+        return tryNext(i+1);
+      });
+    }
+    return tryNext(0);
   }).then(function(tr){
     whisperState.transcriber=tr;
-    try{localStorage.setItem('video-whisper-ready','1');}catch(e){}
+    whisperState.cancelLoad=null;
+    var cb=$('whisper-cancel');if(cb)cb.style.display='none';
     return tr;
-  }).catch(function(e){whisperState.loading=null;throw e;});
+  }).catch(function(e){
+    whisperState.loading=null;
+    whisperState.cancelLoad=null;
+    var cb=$('whisper-cancel');if(cb)cb.style.display='none';
+    throw e;
+  });
   return whisperState.loading;
 }
 /* 提取片段裁剪区间音频 -> 16kHz 单声道 Float32Array；无音轨/解码失败返回 null */
@@ -1911,7 +2024,7 @@ async function whisperSubtitles(){
   if(totalTrim>900){setStatus('sub-status','⚠️ 视频总长超过 15 分钟，本地识别会非常慢且吃内存。请先裁剪/分段到 15 分钟以内再识别。','err');return;}
   var modelReady=false;try{modelReady=localStorage.getItem('video-whisper-ready')==='1';}catch(e){}
   if(!whisperState.transcriber&&!modelReady){
-    if(!confirm('首次使用需联网下载本地识别模型约 40MB（之后浏览器缓存，离线也能用）。\n音频只在你浏览器本地识别，不上传服务器。\n中文准确率有限，生成后需修正。继续吗？'))return;
+    if(!confirm('首次使用需联网下载本地识别模型约 43MB（默认走国内镜像，失败自动回退官方源；之后浏览器缓存，离线也能用）。\n建议用 WiFi 下载，下载中可取消。\n音频只在你浏览器本地识别，不上传服务器。\n中文准确率有限，生成后需修正。继续吗？'))return;
   }
   if(subs.length&&!confirm('识别结果会替换现有 '+subs.length+' 条字幕，继续吗？'))return;
   whisperState.busy=true;
@@ -1977,7 +2090,11 @@ async function whisperSubtitles(){
     setTimeout(hideWhisperProgress,2500);
   }catch(e){
     hideWhisperProgress();
-    setStatus('sub-status','⚠️ 本地识别失败：'+escapeHtml((e&&e.message)||'模型加载失败')+'。可能是网络下载模型失败或浏览器不支持（建议 Chrome/Edge，联网重试）。现有文案生成字幕 / SRT / 麦克风语音识别仍可用。','err');
+    if(e&&e.whisperCancelled){
+      setStatus('sub-status','已取消模型下载。已下完的文件会留在浏览器缓存里，下次继续会更快；也可以在上方切换下载源再试。','err');
+    }else{
+      setStatus('sub-status','⚠️ 本地识别失败：'+escapeHtml((e&&e.message)||'模型加载失败')+'。可能是网络下载模型失败或浏览器不支持（建议 Chrome/Edge，联网重试，或在上方切换模型下载源）。现有文案生成字幕 / SRT / 麦克风语音识别仍可用。','err');
+    }
   }finally{
     whisperState.busy=false;
     if(btn)btn.disabled=false;
@@ -3173,6 +3290,7 @@ function cancelProxyGeneration(){
   ['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('over');});});
   dz.addEventListener('drop',function(e){addClips(e.dataTransfer.files);});
   setExportProfile('smooth');syncSubPosUI();
+  var ws=$('whisper-source');if(ws)ws.value=whisperSourcePref();
   document.addEventListener('visibilitychange',function(){
     if(document.hidden&&playState.playing&&!playState.exporting)pausePlayback();
     if(document.hidden&&playState.exporting)
