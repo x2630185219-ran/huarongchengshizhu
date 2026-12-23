@@ -660,6 +660,41 @@ body.preview-collapsed .vid-stage{display:none}
   .tune-btn{min-height:58px;font-size:15.5px}
   .chip{min-height:48px;padding:11px 16px;font-size:15px}
 }
+
+/* ===== v7 AI页音乐前置 + 抖音爆款推荐 ===== */
+.ai-music-box{margin-top:20px;padding:20px;border:1.5px solid var(--gold);border-radius:20px;
+  background:linear-gradient(160deg,rgba(201,164,92,.14),rgba(30,64,175,.06));box-shadow:var(--shadow-sm)}
+.ai-music-box h3{margin:0 0 6px;font-size:21px;line-height:1.35}
+.ai-music-box .music-current{margin:10px 0;padding:13px 15px;border-radius:14px;background:var(--card);
+  border:1px solid var(--border);font-size:15.5px;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.ai-music-box .music-current.added{border-color:var(--gold)}
+.hot-music-btn{width:100%;background:linear-gradient(135deg,#ff2d55,#ff7a18);color:#fff!important;border:none!important;
+  font-weight:850;box-shadow:0 12px 26px -14px rgba(255,45,85,.8)}
+.music-rec-list{display:grid;gap:12px;margin-top:14px}
+.music-rec{padding:16px;border-radius:17px;background:var(--card);border:1px solid var(--border)}
+.music-rec h4{margin:0 0 6px;font-size:17.5px;line-height:1.45;overflow-wrap:anywhere}
+.music-rec p{margin:5px 0;font-size:14.5px;line-height:1.65;color:var(--muted)}
+.music-rec .music-meta{color:var(--text);font-weight:650}
+.music-rec-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.music-rec-actions button,.music-rec-actions a{min-height:50px;padding:10px 8px;border-radius:13px;font-size:14.5px;
+  line-height:1.35;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.music-rec-actions a{background:#17233f;color:#fff;font-weight:750}
+.music-rec-actions .free-add{background:linear-gradient(180deg,#d8b978,#c9a45c);color:#1c1917;border:none;font-weight:800}
+.music-rec-actions .upload-add{background:var(--soft);color:var(--text);border:1.5px solid var(--border);font-weight:700}
+.music-note{font-size:13.5px;line-height:1.65;color:var(--muted);margin:10px 0 0}
+.music-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.music-tools button,.music-tools a{min-height:52px;padding:11px 12px;border-radius:14px;font-size:15px;text-align:center;
+  text-decoration:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.music-tools a{background:var(--soft);color:var(--accent);border:1.5px solid var(--border);font-weight:750}
+#ai-bgm-input{width:100%;box-sizing:border-box;margin-top:10px;padding:13px;border:1.5px dashed var(--border);
+  border-radius:14px;background:var(--card);font-size:15px}
+.music-volume{margin-top:6px}
+@media(max-width:640px){
+  .ai-music-box{padding:16px 14px}
+  .music-rec-actions{grid-template-columns:1fr}
+  .music-rec-actions button,.music-rec-actions a{min-height:52px;font-size:15px}
+  .music-tools{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -727,6 +762,35 @@ body.preview-collapsed .vid-stage{display:none}
     </div>
     <p class="desc vision-note">👁️「AI看视频写文案」会把每个片段的 1–2 张截图（最多 8 张小图）发给云端AI（DeepSeek）识别画面内容，视频本身不上传；不点这个按钮就不会发送截图。关掉下面的云端AI开关则不可用。</p>
     <div class="switch-row cloud-row"><input type="checkbox" id="cloud-ai-switch" checked><span>☁️ 云端AI已接通（DeepSeek）：生成文案、理解剪辑要求；关掉则只用本地。默认只发送要求/文案文字；点「AI看视频写文案」时才会发送几张截图，视频本身不上传。</span></div>
+    <div class="ai-music-box" id="ai-music-box">
+      <h3>🎵 背景音乐</h3>
+      <p class="desc" style="margin-bottom:0">不用去微调页找：在这里选好，AI 剪辑时会保留你选的音乐，不会覆盖。</p>
+      <div class="music-current" id="ai-music-current">当前音乐：还没选（AI 剪辑时会自动配一首内置音乐）</div>
+      <button type="button" class="hot-music-btn" id="hot-music-btn" onclick="recommendHotMusic()">🔥 识别抖音爆款音乐</button>
+      <p class="music-note">按你的文案类别、剪辑要求和视频风格推荐。AI 推荐，仅供参考，不是抖音实时榜单；版权曲请在抖音内使用原声或自行取得授权。本工具不抓取、不分发抖音版权音乐。</p>
+      <div class="status" id="hot-music-status"></div>
+      <div class="music-rec-list" id="hot-music-list"></div>
+      <label>内置免费音乐，一键加入（免版权）</label>
+      <div class="chips" id="ai-synth-chips">
+        <button type="button" class="chip" data-ai-synth="piano" onclick="setSynthBgm('piano',this)">🎹 温柔钢琴</button>
+        <button type="button" class="chip" data-ai-synth="light" onclick="setSynthBgm('light',this)">☀️ 轻快日常</button>
+        <button type="button" class="chip" data-ai-synth="epic" onclick="setSynthBgm('epic',this)">🏔️ 震撼大气</button>
+        <button type="button" class="chip" data-ai-synth="heal" onclick="setSynthBgm('heal',this)">🌊 治愈氛围</button>
+        <button type="button" class="chip" data-ai-synth="beat" onclick="setSynthBgm('beat',this)">⚡ 动感快剪</button>
+        <button type="button" class="chip" data-ai-synth="wedding" onclick="setSynthBgm('wedding',this)">💍 婚礼浪漫</button>
+        <button type="button" class="chip" data-ai-synth="" onclick="setSynthBgm('',this)">🔇 不要音乐</button>
+      </div>
+      <label>或上传你下载好的音乐（MP3 / M4A / WAV）</label>
+      <input type="file" id="ai-bgm-input" accept="audio/*" onchange="setBgm(this.files[0]);this.value=''">
+      <div class="music-tools">
+        <button type="button" id="music-preview-btn" onclick="toggleMusicPreview()">▶️ 试听当前音乐</button>
+        <a href="audio.html">🎧 去选歌工具箱挑免费音乐</a>
+      </div>
+      <div class="music-volume">
+        <label>背景音乐音量 <span id="ai-bgm-vol-val">50%</span></label>
+        <input type="range" id="ai-bgm-vol" min="0" max="100" value="50" oninput="setMusicVolume(this.value)">
+      </div>
+    </div>
     <div class="switch-row"><input type="checkbox" id="auto-waste" checked><span>🧹 AI剪辑时自动去掉废片段（静音 / 黑屏 / 静止画面 / 过曝）</span>
       <button type="button" class="mini" onclick="detectWasteOnly()">🔍 先检测看看</button></div>
     <div class="status" id="waste-status"></div>
@@ -881,7 +945,7 @@ body.preview-collapsed .vid-stage{display:none}
     <p class="note">🎧 方式三：去 <a href="audio.html" style="color:var(--accent);font-weight:650">剪辑选歌工具</a> 按用途和情绪挑免费商用音乐，下载后回来用方式二上传。</p>
     <div class="grid2">
       <div><label>背景音乐音量 <span id="bgm-vol-val">50%</span></label>
-        <input type="range" id="bgm-vol" min="0" max="100" value="50" oninput="document.getElementById('bgm-vol-val').textContent=this.value+'%';applyVolumes()"></div>
+        <input type="range" id="bgm-vol" min="0" max="100" value="50" oninput="setMusicVolume(this.value)"></div>
       <div><label>原视频声音 <span id="orig-vol-val">100%</span></label>
         <input type="range" id="orig-vol" min="0" max="100" value="100" oninput="document.getElementById('orig-vol-val').textContent=this.value+'%';applyVolumes()"></div>
     </div>
@@ -929,7 +993,8 @@ function shareSite(){
 'use strict';
 function $(id){return document.getElementById(id);}
 var clips=[], subs=[], transitions=[], transMode='ai';
-var bgm={url:null,audio:null,name:'',gain:null,source:null};
+var bgm={url:null,audio:null,name:'',gain:null,source:null,userChosen:false};
+var musicPreviewing=false;
 var audioCtx=null, exportDest=null;
 var playState={playing:false,t:0,startedAt:0,raf:0,exporting:false};
 var speech={rec:null,active:false,segStart:0};
@@ -966,11 +1031,63 @@ function connectBgmAudio(){
   try{bgm.source=audioCtx.createMediaElementSource(bgm.audio);bgm.gain=audioCtx.createGain();
     bgm.source.connect(bgm.gain);bgm.gain.connect(audioCtx.destination);bgm.gain.connect(exportDest);}catch(e){}
 }
+function syncMusicVolumeUI(){
+  var main=$('bgm-vol');if(!main)return;
+  var v=Math.max(0,Math.min(100,parseInt(main.value,10)||0));
+  main.value=v;
+  if($('bgm-vol-val'))$('bgm-vol-val').textContent=v+'%';
+  if($('ai-bgm-vol'))$('ai-bgm-vol').value=v;
+  if($('ai-bgm-vol-val'))$('ai-bgm-vol-val').textContent=v+'%';
+}
+function setMusicVolume(v){
+  v=Math.max(0,Math.min(100,parseInt(v,10)||0));
+  if($('bgm-vol'))$('bgm-vol').value=v;
+  syncMusicVolumeUI();applyVolumes();
+}
+function currentMusicText(){
+  if(bgm.audio)return '✅ 已加入：上传音乐「'+(bgm.name||'未命名音频')+'」（自动循环，AI剪辑时保留）';
+  if(typeof synthBgm!=='undefined'&&synthBgm.style)return '✅ 已加入：内置免费音乐「'+SYNTH_NAMES[synthBgm.style]+'」（免版权，AI剪辑时保留）';
+  if(bgm.userChosen)return '当前音乐：已选择不要音乐（AI剪辑时不会自动添加）';
+  return '当前音乐：还没选（AI 剪辑时会自动配一首内置音乐）';
+}
+function updateMusicUI(){
+  var text=currentMusicText();
+  var cur=$('ai-music-current');
+  if(cur){cur.textContent=text;cur.classList.toggle('added',!!(bgm.audio||(typeof synthBgm!=='undefined'&&synthBgm.style)));}
+  if($('bgm-note'))$('bgm-note').textContent=text;
+  var style=(typeof synthBgm!=='undefined')?synthBgm.style:'';
+  document.querySelectorAll('#synth-chips .chip').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-synth')===style&&!bgm.audio);});
+  document.querySelectorAll('#ai-synth-chips .chip').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-ai-synth')===style&&!bgm.audio);});
+  if($('music-preview-btn'))$('music-preview-btn').textContent=musicPreviewing?'⏹ 停止试听':'▶️ 试听当前音乐';
+  syncMusicVolumeUI();
+}
+function stopMusicPreview(){
+  musicPreviewing=false;
+  if(bgm.audio&&!playState.playing)bgm.audio.pause();
+  if(!playState.playing&&typeof stopSynth==='function')stopSynth();
+  updateMusicUI();
+}
+function toggleMusicPreview(){
+  if(playState.exporting)return;
+  if(musicPreviewing){stopMusicPreview();return;}
+  if(playState.playing){setStatus('hot-music-status','🎵 音乐正在随视频预览播放，暂停视频后可单独试听。','ok');return;}
+  if(!bgm.audio&&!(typeof synthBgm!=='undefined'&&synthBgm.style)){
+    setStatus('hot-music-status','还没选音乐：先点一首内置免费音乐、上传音乐，或点「🔥 识别抖音爆款音乐」挑同风格免费替代。','err');return;
+  }
+  ensureAudio();applyVolumes();musicPreviewing=true;updateMusicUI();
+  if(bgm.audio){
+    if(audioCtx)connectBgmAudio();
+    var pr=bgm.audio.play();
+    if(pr&&pr.catch)pr.catch(function(){musicPreviewing=false;updateMusicUI();setStatus('hot-music-status','浏览器没让音乐自动播放，请再点一次试听。','err');});
+  }else startSynth();
+  setStatus('hot-music-status','▶️ 正在试听：'+currentMusicText().replace(/^✅ 已加入：/,''),'ok');
+}
 function applyVolumes(){
+  syncMusicVolumeUI();
   var ov=$('orig-mute').checked?0:($('orig-vol').value/100);
   clips.forEach(function(c){if(c.gain)c.gain.gain.value=ov;});
   if(bgm.gain)bgm.gain.gain.value=$('bgm-vol').value/100;
-  if(synthBgm.gain)synthBgm.gain.gain.value=($('bgm-vol').value/100)*0.9;
+  if(typeof synthBgm!=='undefined'&&synthBgm.gain)synthBgm.gain.gain.value=($('bgm-vol').value/100)*0.9;
 }
 
 /* ---------- clips ---------- */
@@ -1218,8 +1335,9 @@ function syncVideos(t,playing){
   clips.forEach(function(c){if(activeIds.indexOf(c.id)<0&&!c.video.paused)c.video.pause();});
 }
 function syncBgm(t,playing){
-  if(synthBgm.style){if(playing)startSynth();else stopSynth();}
+  if(synthBgm.style){if(playing||musicPreviewing)startSynth();else stopSynth();}
   if(!bgm.audio)return;
+  if(musicPreviewing&&!playing)return; /* 单独试听时，拖动进度不打断音乐 */
   if(bgm.audio.duration&&isFinite(bgm.audio.duration)){
     var target=t%bgm.audio.duration;
     if(Math.abs(bgm.audio.currentTime-target)>0.6){try{bgm.audio.currentTime=target;}catch(e){}}
@@ -1245,17 +1363,17 @@ function startPlayback(from){
   ensureAudio();applyVolumes();
   playState.t=from||0;
   playState.startedAt=performance.now()-playState.t*1000;
-  playState.playing=true;
+  playState.playing=true;musicPreviewing=false;updateMusicUI();
   $('play-btn').textContent='⏸ 暂停预览';
   syncVideos(playState.t,true);syncBgm(playState.t,true);
   cancelAnimationFrame(playState.raf);playState.raf=requestAnimationFrame(tick);
   return true;
 }
 function pausePlayback(){
-  playState.playing=false;cancelAnimationFrame(playState.raf);
+  playState.playing=false;musicPreviewing=false;cancelAnimationFrame(playState.raf);
   clips.forEach(function(c){c.video.pause();});
   if(bgm.audio)bgm.audio.pause();
-  stopSynth();
+  stopSynth();updateMusicUI();
   $('play-btn').textContent='▶️ 播放预览';
   if(speech.active)stopSpeech();
 }
@@ -1280,13 +1398,19 @@ function scrubTo(v){if(playState.exporting)return;seekTimeline(totalDuration()*v
 /* ---------- bgm ---------- */
 function setBgm(file){
   if(!file)return;
+  var wasPreviewing=musicPreviewing;
   clearSynthBgm(true);
+  if(bgm.audio)bgm.audio.pause();
   if(bgm.url)URL.revokeObjectURL(bgm.url);
-  bgm.url=URL.createObjectURL(file);bgm.name=file.name;
+  bgm.url=URL.createObjectURL(file);bgm.name=file.name;bgm.userChosen=true;
   bgm.audio=new Audio(bgm.url);bgm.audio.loop=true;bgm.audio.preload='auto';bgm.source=null;bgm.gain=null;
   if(audioCtx)connectBgmAudio();
-  $('bgm-note').textContent='已选背景音乐：'+file.name+'（自动循环铺满成片）';
-  applyVolumes();
+  applyVolumes();updateMusicUI();
+  setStatus('hot-music-status','✅ 已加入上传音乐「'+file.name+'」，AI 剪辑时会保留，不会被覆盖。','ok');
+  if(wasPreviewing&&!playState.playing){
+    ensureAudio();if(audioCtx)connectBgmAudio();musicPreviewing=true;updateMusicUI();
+    var pr=bgm.audio.play();if(pr&&pr.catch)pr.catch(function(){musicPreviewing=false;updateMusicUI();});
+  }
 }
 
 /* ---------- subtitles ---------- */
@@ -1642,9 +1766,11 @@ async function aiAutoEdit(){
   }else if(r.wantSubs)report.push('💬 你提到了字幕，但③文案栏是空的：填上文案再点一次，或在下面用语音识别生成');
   // BGM
   var bgmStyle=plan?plan.bgm:(pace==='fast'?'beat':pace==='slow'?'heal':'piano');
-  if(!bgm.audio){setSynthBgm(bgmStyle);report.push('🎵 背景音乐：自动配内置「'+SYNTH_NAMES[bgmStyle]+'」（免版权，可在声音区换/关，或去选歌工具挑歌上传）');}
-  else report.push('🎵 背景音乐：保留你上传的音乐');
-  $('bgm-vol').value=35;$('bgm-vol-val').textContent='35%';
+  if(bgm.audio)report.push('🎵 背景音乐：保留你上传的「'+(bgm.name||'音乐')+'」，没有覆盖');
+  else if(bgm.userChosen&&synthBgm.style)report.push('🎵 背景音乐：保留你选的内置「'+SYNTH_NAMES[synthBgm.style]+'」，没有覆盖');
+  else if(bgm.userChosen)report.push('🎵 背景音乐：按你的选择不加音乐');
+  else{setSynthBgm(bgmStyle);report.push('🎵 背景音乐：自动配内置「'+SYNTH_NAMES[bgmStyle]+'」（免版权，可在上方音乐区换/关）');}
+  if(!bgm.userChosen){$('bgm-vol').value=35;$('bgm-vol-val').textContent='35%';}
   $('sub-size').value=42;$('sub-size-val').textContent='42';$('sub-color').value='#ffffff';
   renderClips();applyRatio();applyVolumes();updateTotal();seekTimeline(0);drawFrame();
   var recognized=[];
@@ -1668,19 +1794,27 @@ var SYNTH_STYLES={
  beat:{bpm:128,wave:'square',arp:true,bass:true,chords:[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]]},
  wedding:{bpm:66,wave:'triangle',arp:true,chords:[[349.2,440,523.3],[293.7,349.2,440],[261.6,329.6,392],[392,493.9,587.3]]}};
 var synthBgm={style:'',gain:null,timer:0,step:0,nextTime:0,playing:false};
-function setSynthBgm(style,btn){
+function setSynthBgm(style,btn,userChosen){
   ensureAudio();
-  if(style&&bgm.audio){bgm.audio.pause();bgm.audio=null;bgm.name='';$('bgm-note').textContent='已切换为内置音乐（上传的音乐已移除）。';}
+  if(btn||userChosen)bgm.userChosen=true;
+  if(bgm.audio&&(style||btn||userChosen)){bgm.audio.pause();bgm.audio=null;bgm.name='';}
+  var changed=synthBgm.style!==(style||'');
+  if(changed)stopSynth();
   synthBgm.style=style||'';
-  document.querySelectorAll('#synth-chips .chip').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-synth')===synthBgm.style);});
-  if(synthBgm.style)$('bgm-note').textContent='🎵 内置音乐：'+SYNTH_NAMES[synthBgm.style]+'（免版权，自动循环，播放预览可试听）';
-  else if(!bgm.audio)$('bgm-note').textContent='还没选背景音乐。';
-  if(playState.playing&&synthBgm.style)startSynth();else if(!synthBgm.style)stopSynth();
-  applyVolumes();
+  if(!synthBgm.style)musicPreviewing=false;
+  if((playState.playing||musicPreviewing)&&synthBgm.style)startSynth();
+  else if(!synthBgm.style)stopSynth();
+  applyVolumes();updateMusicUI();
+  if(btn||userChosen){
+    setStatus('hot-music-status',synthBgm.style
+      ?'✅ 已加入内置免费音乐「'+SYNTH_NAMES[synthBgm.style]+'」，AI 剪辑时会保留。点「试听当前音乐」可先听。'
+      :'✅ 已选择不要音乐，AI 剪辑时不会自动添加。','ok');
+  }
 }
 function clearSynthBgm(silent){
   synthBgm.style='';stopSynth();
   document.querySelectorAll('#synth-chips .chip').forEach(function(c){c.classList.remove('on');});
+  document.querySelectorAll('#ai-synth-chips .chip').forEach(function(c){c.classList.remove('on');});
 }
 function synthNote(freq,time,dur,wave,vol){
   var o=audioCtx.createOscillator(),g=audioCtx.createGain();
@@ -2034,6 +2168,118 @@ function categoryStyleKey(cat){
   for(var i=0;i<map.length;i++)if(map[i][0].test(cat))return map[i][1];
   return 'general';
 }
+/* ---------- 🔥 抖音爆款音乐推荐（只推荐，不抓取/分发版权音频） ---------- */
+var LOCAL_MUSIC_RECS={
+ wedding:[
+  {title:'浪漫钢琴婚礼BGM',artist:'抖音热门方向',reason:'钢琴旋律自带仪式感，誓言和牵手镜头很容易出情绪。',scene:'迎宾、誓言、交换戒指、拥抱特写',bpm:72,freeStyle:'wedding',searchKeyword:'婚礼钢琴 抖音热门BGM'},
+  {title:'温柔女声抒情歌',artist:'抖音热门方向',reason:'人声副歌能把幸福感推满，适合婚礼高光合集。',scene:'新娘入场、亲友祝福、抛手捧花',bpm:76,freeStyle:'piano',searchKeyword:'婚礼温柔女声 抖音热门歌曲'},
+  {title:'治愈氛围纯音乐',artist:'抖音热门方向',reason:'不抢人声，适合保留现场原声和誓言。',scene:'花絮、布置细节、慢动作回眸',bpm:66,freeStyle:'heal',searchKeyword:'治愈氛围 婚礼BGM'}],
+ travel:[
+  {title:'治愈钢琴纯音乐',artist:'抖音热门方向',reason:'旋律干净，山川湖海画面一配就有松弛感。',scene:'日出、海边、公路、航拍风光',bpm:72,freeStyle:'heal',searchKeyword:'治愈钢琴 抖音热门BGM'},
+  {title:'清新民谣吉他',artist:'抖音热门方向',reason:'吉他扫弦有出发感，适合旅行Vlog叙事。',scene:'出发、探店、街景、朋友同行',bpm:92,freeStyle:'light',searchKeyword:'旅行民谣吉他 抖音热门BGM'},
+  {title:'国风氛围音乐',artist:'抖音热门方向',reason:'古风音色配古镇山水很有记忆点。',scene:'古镇、汉服、山水、夜景灯火',bpm:80,freeStyle:'heal',searchKeyword:'国风纯音乐 抖音热门BGM'},
+  {title:'卡点电音旅行混剪',artist:'抖音热门方向',reason:'鼓点明确，适合多地点快速切换。',scene:'城市打卡、转场、快剪合集',bpm:124,freeStyle:'beat',searchKeyword:'旅行卡点电音 抖音热门BGM'}],
+ food:[
+  {title:'轻快探店BGM',artist:'抖音热门方向',reason:'节奏轻快不吵，能把食欲和热闹感带起来。',scene:'上菜、夹菜、店内环境、排队镜头',bpm:112,freeStyle:'light',searchKeyword:'美食探店 抖音热门BGM'},
+  {title:'治愈日系纯音乐',artist:'抖音热门方向',reason:'温暖柔和，适合深夜食堂和家常菜。',scene:'烹饪过程、热气特写、慢吃镜头',bpm:84,freeStyle:'piano',searchKeyword:'日系治愈 美食BGM'},
+  {title:'卡点节奏混剪',artist:'抖音热门方向',reason:'鼓点能对齐切菜、翻炒和出锅动作。',scene:'备菜、爆炒、拉丝、爆汁特写',bpm:120,freeStyle:'beat',searchKeyword:'美食卡点 抖音热门BGM'}],
+ product:[
+  {title:'轻快种草BGM',artist:'抖音热门方向',reason:'明亮节奏能托住卖点口播，不显拖沓。',scene:'开箱、使用演示、前后对比',bpm:112,freeStyle:'light',searchKeyword:'产品种草 抖音热门BGM'},
+  {title:'卡点电音展示',artist:'抖音热门方向',reason:'强鼓点适合功能点逐个弹出和快速转场。',scene:'细节特写、参数展示、效果对比',bpm:126,freeStyle:'beat',searchKeyword:'产品展示卡点 抖音热门BGM'},
+  {title:'高级感氛围纯音乐',artist:'抖音热门方向',reason:'留白多，显得产品更精致可信。',scene:'质感特写、场景使用、品牌收尾',bpm:84,freeStyle:'heal',searchKeyword:'高级感纯音乐 产品BGM'}],
+ promo:[
+  {title:'震撼大气管弦乐',artist:'抖音热门方向',reason:'弦乐和鼓点能撑起企业实力与规模感。',scene:'航拍、工厂、团队、项目成果',bpm:76,freeStyle:'epic',searchKeyword:'企业宣传片 大气BGM'},
+  {title:'科技感氛围音乐',artist:'抖音热门方向',reason:'电子音色显得现代，适合产品和技术展示。',scene:'设备特写、数据界面、研发场景',bpm:100,freeStyle:'epic',searchKeyword:'科技感宣传片 BGM'},
+  {title:'温暖钢琴品牌故事',artist:'抖音热门方向',reason:'钢琴叙事感强，适合讲初心和客户故事。',scene:'人物访谈、服务过程、客户笑脸',bpm:72,freeStyle:'piano',searchKeyword:'品牌故事钢琴 BGM'}],
+ sport:[
+  {title:'卡点电音燃向BGM',artist:'抖音热门方向',reason:'鼓点强、推进快，动作命中点很容易卡上。',scene:'冲刺、跳跃、进球、力量训练',bpm:132,freeStyle:'beat',searchKeyword:'运动燃向卡点 抖音热门BGM'},
+  {title:'励志摇滚副歌',artist:'抖音热门方向',reason:'副歌爆发能放大坚持和突破的情绪。',scene:'逆袭、比赛高光、终点冲线',bpm:128,freeStyle:'beat',searchKeyword:'励志摇滚 抖音热门歌曲'},
+  {title:'热血氛围纯音乐',artist:'抖音热门方向',reason:'不抢解说，适合训练日常和备赛记录。',scene:'热身、器械、跑步、团队训练',bpm:116,freeStyle:'light',searchKeyword:'健身热血纯音乐 BGM'}],
+ vlog:[
+  {title:'治愈钢琴日常BGM',artist:'抖音热门方向',reason:'柔和旋律能让普通日常显得温暖有故事。',scene:'起床、做饭、散步、亲子宠物',bpm:72,freeStyle:'piano',searchKeyword:'日常治愈钢琴 抖音热门BGM'},
+  {title:'轻快生活Vlog音乐',artist:'抖音热门方向',reason:'节奏明快，适合一天流水账和碎片合集。',scene:'通勤、购物、聚会、宠物萌宠',bpm:108,freeStyle:'light',searchKeyword:'Vlog轻快 抖音热门BGM'},
+  {title:'伤感吉他弹唱',artist:'抖音热门方向',reason:'吉他和人声容易引发共鸣，适合深夜情绪向。',scene:'独处、雨天、回忆、城市夜景',bpm:76,freeStyle:'heal',searchKeyword:'伤感吉他 抖音热门歌曲'}],
+ sad:[
+  {title:'伤感吉他弹唱',artist:'抖音热门方向',reason:'低吟式旋律最容易把遗憾感拉满。',scene:'雨天、背影、旧照片、深夜独处',bpm:72,freeStyle:'heal',searchKeyword:'伤感吉他 抖音热门歌曲'},
+  {title:'钢琴独奏情绪BGM',artist:'抖音热门方向',reason:'单钢琴留白多，字幕文案会更扎心。',scene:'慢镜头、空镜、回忆闪回',bpm:66,freeStyle:'piano',searchKeyword:'伤感钢琴 抖音热门BGM'},
+  {title:'治愈氛围慢歌',artist:'抖音热门方向',reason:'先伤感后治愈，适合从低落走向释怀。',scene:'日落、海边、重新出发',bpm:76,freeStyle:'heal',searchKeyword:'治愈伤感慢歌 抖音热门'}],
+ general:[
+  {title:'治愈钢琴纯音乐',artist:'抖音热门方向',reason:'百搭不抢画面，适合大多数情绪向短视频。',scene:'风景、日常、回忆、慢镜头',bpm:72,freeStyle:'piano',searchKeyword:'治愈钢琴 抖音热门BGM'},
+  {title:'卡点电音快剪',artist:'抖音热门方向',reason:'鼓点清楚，适合多片段快速切换。',scene:'合集、转场、打卡、展示',bpm:126,freeStyle:'beat',searchKeyword:'卡点电音 抖音热门BGM'},
+  {title:'轻快日常BGM',artist:'抖音热门方向',reason:'明亮轻松，适合生活记录和探店。',scene:'日常、美食、朋友聚会',bpm:112,freeStyle:'light',searchKeyword:'轻快日常 抖音热门BGM'},
+  {title:'国风氛围音乐',artist:'抖音热门方向',reason:'东方音色有辨识度，适合风景和传统文化画面。',scene:'古镇、山水、汉服、茶文化',bpm:80,freeStyle:'heal',searchKeyword:'国风纯音乐 抖音热门BGM'}]};
+function musicStyleKey(category,reqStyle){
+  var text=(category||'')+' '+($('ai-req')?$('ai-req').value:'');
+  if(/伤感|遗憾|失恋|emo/i.test(text))return 'sad';
+  if(/励志|逆袭|坚持/.test(text))return 'sport';
+  var key=categoryStyleKey(category);
+  if(key&&key!=='general')return key;
+  return reqStyle||key||'general';
+}
+function validMusicRecs(list){
+  if(!Array.isArray(list))return [];
+  var out=[],seen={};
+  list.forEach(function(x){
+    if(!x||!x.title)return;
+    var title=String(x.title).slice(0,60),artist=String(x.artist||'').slice(0,40),k=title+'|'+artist;
+    if(seen[k])return;seen[k]=1;
+    var bpm=parseInt(x.bpm,10);
+    out.push({title:title,artist:artist,reason:String(x.reason||'').slice(0,100),
+      scene:String(x.scene||'').slice(0,100),bpm:(bpm>=40&&bpm<=200?bpm:null),
+      freeStyle:SYNTH_NAMES[x.freeStyle]?x.freeStyle:'piano',
+      searchKeyword:String(x.searchKeyword||(title+' '+artist)).slice(0,80)});
+  });
+  return out.slice(0,5);
+}
+function renderMusicRecs(recs,sourceText){
+  var box=$('hot-music-list');box.innerHTML='';
+  recs.forEach(function(rec){
+    var card=document.createElement('div');card.className='music-rec';
+    var h=document.createElement('h4');h.textContent='🔥 《'+rec.title+'》'+(rec.artist?' · '+rec.artist:'');card.appendChild(h);
+    var meta=document.createElement('p');meta.className='music-meta';
+    meta.textContent='卡点节奏：'+(rec.bpm?('约 '+rec.bpm+' BPM'):'按副歌/鼓点卡')+' · 同风格免费替代：'+SYNTH_NAMES[rec.freeStyle];
+    card.appendChild(meta);
+    if(rec.reason){var p1=document.createElement('p');p1.textContent='为什么适合：'+rec.reason;card.appendChild(p1);}
+    if(rec.scene){var p2=document.createElement('p');p2.textContent='适合画面：'+rec.scene;card.appendChild(p2);}
+    var actions=document.createElement('div');actions.className='music-rec-actions';
+    var search=document.createElement('a');
+    search.href='https://www.douyin.com/search/'+encodeURIComponent(rec.searchKeyword)+'?type=general';
+    search.target='_blank';search.rel='noopener noreferrer';search.textContent='🔎 在抖音搜这首';
+    var free=document.createElement('button');free.type='button';free.className='free-add';
+    free.textContent='✅ 一键加同风格免费音乐';
+    free.onclick=function(){setSynthBgm(rec.freeStyle,null,true);$('ai-music-current').scrollIntoView({behavior:'smooth',block:'center'});};
+    var upload=document.createElement('button');upload.type='button';upload.className='upload-add';
+    upload.textContent='📂 上传我下载的音乐';
+    upload.onclick=function(){$('ai-bgm-input').click();};
+    actions.appendChild(search);actions.appendChild(free);actions.appendChild(upload);
+    card.appendChild(actions);box.appendChild(card);
+  });
+  setStatus('hot-music-status',sourceText+'<br>AI推荐，仅供参考，不是实时榜单；版权曲请在抖音内使用原声或自行取得授权。想直接出片，点「一键加同风格免费音乐」零版权加入。','ok');
+}
+function recommendHotMusic(){
+  var req=$('ai-req').value.trim(),category=currentCopyCategory(),script=$('ai-script').value.trim();
+  var parsed=parseRequirements(req),style=musicStyleKey(category,parsed.style);
+  var seconds=parsed.targetSec||totalDuration()||30;
+  var local=(LOCAL_MUSIC_RECS[style]||LOCAL_MUSIC_RECS.general).slice();
+  var btn=$('hot-music-btn');btn.disabled=true;btn.textContent='🔥 AI 正在识别适合的爆款音乐…';
+  function done(recs,source){
+    btn.disabled=false;btn.textContent='🔥 识别抖音爆款音乐';
+    renderMusicRecs(recs,source);
+  }
+  if(!cloudAiOn()){
+    done(local,'🎵 已按「'+(category||style)+'」给出本地爆款风格推荐（云端AI已关闭）。');
+    return;
+  }
+  setStatus('hot-music-status','☁️ 云端AI正在按类别、要求和文案挑抖音爆款音乐，首次可能需等约1分钟唤醒…','');
+  cloudFetch('/api/music-recommend',{requirement:req,category:category,style:style,script:script.slice(0,500),durationSec:Math.round(seconds)})
+    .then(function(data){
+      var recs=validMusicRecs(data&&data.recommendations);
+      if(recs.length>=3)done(recs,'☁️ 云端AI（DeepSeek）已按「'+(category||'当前视频风格')+'」推荐 '+recs.length+' 首抖音热门/爆款方向。');
+      else done(local,'🎵 云端AI暂时没响应，已自动用本地爆款风格推荐。');
+    });
+}
+updateMusicUI();
+
 function generateCopy(){
   var req=$('ai-req').value.trim();
   var r=parseRequirements(req);
