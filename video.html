@@ -2295,6 +2295,16 @@ function renderTimeline(){
 
 /* ---------- AI 生成文案（云端 DeepSeek 优先，本地模板兜底） ---------- */
 var CLOUD_AI={enabled:true,endpoint:'https://deepseek-proxy-kxmc.onrender.com/api/copy'};
+/* 页面打开就悄悄唤醒云端AI（免费服务闲置会休眠，冷启动要几十秒）：
+   用户导入视频的这段时间正好把它叫醒，点AI时就不用干等。失败无所谓，不打扰用户。 */
+(function warmUpCloudAi(){
+  if(!CLOUD_AI.enabled||!window.fetch)return;
+  var ping=function(){
+    try{fetch(CLOUD_AI.endpoint.replace(/\/api\/copy$/,'')+'/health').catch(function(){});}catch(e){}
+  };
+  if(window.requestIdleCallback)requestIdleCallback(ping,{timeout:3000});
+  else setTimeout(ping,800);
+})();
 function cloudAiOn(){
   var sw=$('cloud-ai-switch');
   return !!(CLOUD_AI.enabled&&CLOUD_AI.endpoint&&(!sw||sw.checked));
