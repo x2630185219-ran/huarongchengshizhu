@@ -841,7 +841,7 @@ body.preview-collapsed .vid-stage{display:none}
     <div class="drop" id="drop-zone" onclick="document.getElementById('video-input').click()">
       <b>📂 点击选择视频，或拖到这里</b><br>支持多选 · 本地处理不上传
     </div>
-    <input type="file" id="video-input" accept="video/*,.mov,.mkv" multiple style="display:none" onchange="addClips(this.files);this.value=''">
+    <input type="file" id="video-input" accept="video/*" multiple style="display:none" onchange="addClips(this.files);this.value=''">
     <div class="import-status" id="import-status" aria-live="polite"></div>
     <div class="proxy-box" id="proxy-box">
       <div class="switch-row"><input type="checkbox" id="proxy-mode" onchange="onProxyModeChange()"><span>⚡ 流畅模式：生成代理视频（480p 低清版剪辑，导出用原片）</span></div>
@@ -1199,7 +1199,7 @@ function scheduleRenderClips(){
 }
 function makeClipVideo(url){
   var v=document.createElement('video');
-  v.src=url;v.preload='metadata';v.playsInline=true;v.crossOrigin='anonymous';
+  v.src=url;v.preload='metadata';v.playsInline=true;v.muted=true;
   v.addEventListener('seeked',function(){perfState.lastStaticKey='';if(!playState.playing)drawFrame();});
   return v;
 }
@@ -1259,7 +1259,7 @@ async function addClips(files){
           finish();
         },{once:true});
         v.addEventListener('error',function(){c.error=true;finish();},{once:true});
-        setTimeout(finish,15000);
+        setTimeout(function(){if(!c.ready){c.error=true;c.errorMsg='读取超时，可能是编码不支持（常见于 HEVC/H.265），建议转成 H.264 MP4 再导入';}finish();},10000);
       });
       scheduleRenderClips();applyRatio();assignTransitions();updateTotal();
       queueThumbnail(c);
