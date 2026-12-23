@@ -411,6 +411,70 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
 .switch-row input{width:20px;height:20px;accent-color:var(--accent)}
 .exporting{pointer-events:none;opacity:.55}
 .note b{color:var(--text)}
+
+/* ===== v4 一屏工作台布局 ===== */
+header.tool-hero{padding:14px 16px 12px}
+header.tool-hero h1{font-size:22px;margin:0 0 2px}
+header.tool-hero p{font-size:13px}
+main{max-width:1320px;padding:10px 12px 16px;gap:10px}
+.flowbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:8px 10px;box-shadow:var(--shadow-sm)}
+.flow-step{width:auto;margin:0;padding:9px 14px;font-size:14px;border-radius:999px;background:var(--soft);color:var(--text);
+  border:1px solid var(--border);box-shadow:none}
+.flow-step.flow-ai{background:linear-gradient(180deg,#d8b978,#c9a45c);color:#1c1917;border-color:transparent;font-weight:750}
+.flow-step.flow-export{background:linear-gradient(180deg,#24479f,#1e40af);color:#fff;border-color:transparent}
+.flow-arrow{color:var(--muted);font-size:13px}
+.flow-privacy{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.studio{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);gap:12px;align-items:start}
+.studio-left{position:sticky;top:64px;min-width:0}
+.studio-right{min-width:0;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 76px);overflow-y:auto;padding-right:2px;scrollbar-width:thin}
+.studio section{margin:0;padding:16px}
+.studio section h2{font-size:16px;margin-bottom:8px}
+.studio .desc{margin-bottom:8px}
+#preview-canvas{max-height:44vh}
+.stage-empty{padding:22px 10px}
+#ai-auto-section textarea{rows:2}
+#ai-req{rows:2}
+.copy-gen-row{margin-top:8px}
+.copy-gen-btn{padding:11px!important;font-size:14px!important}
+.cloud-row{opacity:.75}
+#timeline-wrap{margin-top:10px;text-align:left}
+.tl-head{display:flex;justify-content:space-between;color:rgba(255,255,255,.75);font-size:12.5px;margin-bottom:6px}
+#timeline-strip{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.tl-empty{color:rgba(255,255,255,.5);font-size:13px;padding:14px 4px}
+.tl-clip{position:relative;flex:0 0 auto;height:64px;border-radius:10px;overflow:hidden;cursor:pointer;background:#1b2440;
+  border:2px solid rgba(255,255,255,.18);min-width:64px}
+.tl-clip img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.tl-clip .tl-label{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;font-size:11px;color:#fff;
+  background:linear-gradient(transparent,rgba(0,0,0,.78));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-waste-mark{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(220,38,38,.55) 0 6px,rgba(220,38,38,.25) 6px 12px);
+  border-left:1px solid #f87171;border-right:1px solid #f87171;pointer-events:none}
+.tl-ghost{position:relative;flex:0 0 auto;height:64px;border-radius:10px;min-width:52px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;color:#fecaca;font-size:11px;text-align:center;padding:4px;
+  background:repeating-linear-gradient(45deg,rgba(220,38,38,.4) 0 8px,rgba(127,29,29,.4) 8px 16px);border:1.5px dashed #f87171}
+.tl-ghost button{width:auto;margin:0;padding:3px 10px;font-size:11.5px;border-radius:999px;background:#fff;color:#991b1b;box-shadow:none}
+.studio-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.studio-tabs::-webkit-scrollbar{display:none}
+.studio-tab{flex:0 0 auto;width:auto;margin:0;padding:9px 15px;font-size:13.5px;border-radius:999px;background:var(--card);
+  color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.studio-tab.on{background:#17233f;border-color:var(--gold);color:#fff}
+.tab-panel{display:none}
+.tab-panel.show{display:block;animation:toolIn .2s ease}
+.clip-card{padding:10px;margin-top:8px}
+.clip-thumb{width:96px;height:60px}
+.ad-slot{padding:10px;margin:0}
+footer{padding:10px 16px 20px}
+@media(max-width:860px){
+  .studio{grid-template-columns:1fr}
+  .studio-left{top:57px;z-index:40}
+  .studio-right{max-height:none;overflow:visible}
+  #preview-canvas{max-height:32vh}
+  .studio section{padding:13px}
+  .flow-privacy{display:none}
+  .flow-step{padding:8px 10px;font-size:13px}
+  header.tool-hero h1{font-size:19px}
+  header.tool-hero p{display:none}
+}
 </style>
 </head>
 <body>
@@ -420,15 +484,22 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
 </div>
 <header class="tool-hero"><div class="hero-inner">
   <h1>🎬 视频轻剪辑</h1>
-  <p>🤖 AI自动剪辑：上传多段视频，写下要求和字幕文案，自动裁剪、调色、转场、加字幕和音乐。也能手动精细调整，打开就能剪。</p>
+  <p>上传视频 → 写要求 → AI自动剪辑出片 · 🔒 本地处理不上传</p>
 </div></header>
 <main>
-  <div class="privacy wide">🔒 <b>视频只在你的浏览器里处理，不上传服务器。</b>导入的视频、音乐和文案都留在本机，剪完直接下载。文件越大、视频越长，手机上越吃力，建议单条控制在几分钟内。</div>
+  <div class="flowbar" id="flowbar">
+    <button type="button" class="flow-step" onclick="document.getElementById('video-input').click()">① 上传</button><span class="flow-arrow">→</span>
+    <button type="button" class="flow-step" onclick="focusReq()">② 要求</button><span class="flow-arrow">→</span>
+    <button type="button" class="flow-step" onclick="focusScript()">③ 文案</button><span class="flow-arrow">→</span>
+    <button type="button" class="flow-step flow-ai" onclick="aiAutoEdit()">✨ ④ AI剪辑</button><span class="flow-arrow">→</span>
+    <button type="button" class="flow-step flow-export" onclick="exportVideo()">📤 ⑤ 导出</button>
+    <span class="flow-privacy">🔒 本地处理不上传</span>
+  </div>
 
 
   <section class="wide" id="ai-auto-section" style="border:1.5px solid var(--gold);box-shadow:0 18px 40px -18px rgba(201,164,92,.55)">
     <h2>🤖 AI 自动剪辑</h2>
-    <p class="desc">四步出片：<b>① 上传多段视频 → ② 写剪辑要求 → ③ 填字幕文案 → ④ 点 AI 开始剪辑</b>。自动裁剪精华、自动调色、自动切转场、自动上字幕、自动配音乐，生成后还能在下面手动微调再导出。智能解析在本机完成（本地规则引擎，不是云端大模型），视频不上传。</p>
+    <p class="desc">写一句话要求，自动裁剪、去废片段、调色、转场、字幕、配乐。☁️ 云端AI已接通（DeepSeek）理解要求、生成文案，视频仍只在本地处理不上传。</p>
     <div class="grid2">
       <button type="button" onclick="document.getElementById('video-input').click()">📂 ① 上传多段视频（可多选）</button>
       <button type="button" class="ghost" onclick="document.getElementById('clips-section').scrollIntoView({behavior:'smooth'})">🎞️ 查看已导入片段</button>
@@ -445,15 +516,23 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
       <button type="button" class="chip" onclick="fillReq(this)">✈️ 旅行风光</button>
       <button type="button" class="chip" onclick="fillReq(this)">🏃 运动燃向</button>
     </div>
-    <label>③ 字幕文案（可选：整段粘贴，自动按标点断句上字幕）</label>
-    <textarea id="ai-script" rows="4" placeholder="例如：今天带大家去看海。早上六点出发，路上风景特别好！到了海边，整个人都放松了。"></textarea>
+    <label>③ 字幕文案（可粘贴，或让 AI 按要求和时长生成）</label>
+    <textarea id="ai-script" rows="3" placeholder="例如：今天带大家去看海。早上六点出发，路上风景特别好！到了海边，整个人都放松了。"></textarea>
+    <div class="grid2 copy-gen-row">
+      <button type="button" class="mini copy-gen-btn" onclick="generateCopy()">✨ AI生成文案</button>
+      <button type="button" class="mini copy-gen-btn" onclick="applyAiScript()">💬 一键上字幕</button>
+    </div>
+    <div class="switch-row cloud-row"><input type="checkbox" id="cloud-ai-switch" checked><span>☁️ 云端AI已接通（DeepSeek）：生成文案、理解剪辑要求；关掉则只用本地。只发送要求/文案文字，不上传视频。</span></div>
+    <div class="switch-row"><input type="checkbox" id="auto-waste" checked><span>🧹 AI剪辑时自动去掉废片段（静音 / 黑屏 / 静止画面 / 过曝）</span>
+      <button type="button" class="mini" onclick="detectWasteOnly()">🔍 先检测看看</button></div>
+    <div class="status" id="waste-status"></div>
     <button type="button" class="ai-btn" id="ai-auto-btn" style="width:100%;padding:16px!important;font-size:17px" onclick="aiAutoEdit()">✨ ④ AI 开始剪辑</button>
     <div class="status" id="ai-auto-status"></div>
   </section>
 
   <section class="wide">
-    <h2>🖥️ 预览</h2>
-    <p class="desc">按片段顺序连播，比例、滤镜、转场、标题和字幕都会实时显示在这里，导出效果与预览一致。</p>
+    <h2 class="preview-h">🖥️ 预览</h2>
+    
     <div class="vid-stage">
       <div class="stage-empty" id="stage-empty">还没有导入视频<br>先在下面导入片段，这里会出现预览画面</div>
       <canvas id="preview-canvas" width="1280" height="720" style="display:none"></canvas>
@@ -463,12 +542,16 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
         <input type="range" id="scrub" min="0" max="1000" value="0" oninput="scrubTo(this.value)">
         <span id="time-label">0.0 / 0.0 秒</span>
       </div>
+      <div id="timeline-wrap">
+        <div class="tl-head"><span>🎞️ 时间轴（一眼看全项目，红斜纹 = 废片段）</span><span id="tl-total"></span></div>
+        <div id="timeline-strip"><div class="tl-empty">导入视频后，这里横排显示全部片段</div></div>
+      </div>
     </div>
   </section>
 
   <section class="wide" id="clips-section">
-    <h2>🎞️ 1. 导入片段</h2>
-    <p class="desc">可一次选多个视频（MP4 / WebM / 浏览器能播的 MOV）。片段按列表顺序拼接，用 ↑ ↓ 调整顺序。</p>
+    <h2>🎞️ 片段（手动裁剪）</h2>
+    <p class="desc">多选导入，↑↓ 调顺序，滑杆裁剪。</p>
     <div class="drop" id="drop-zone" onclick="document.getElementById('video-input').click()">
       <b>📂 点击选择视频，或拖到这里</b><br>支持多选 · 本地处理不上传
     </div>
@@ -478,8 +561,8 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
   </section>
 
   <section class="wide">
-    <h2>✨ 2. AI 一键优化</h2>
-    <p class="desc">一键套用一组让视频更好看的设置：智能转场、画面增强、字幕样式美化、音量搭配。基于规则智能分配，不是云端大模型，全部在本机完成。</p>
+    <h2>✨ AI 一键优化</h2>
+    <p class="desc">一键套用好看设置，可撤销。</p>
     <div class="grid2">
       <button type="button" class="ai-btn" onclick="aiOptimize()">✨ AI一键优化</button>
       <button type="button" class="mini" id="undo-btn" style="padding:12px!important" onclick="undoOptimize()" disabled>↩️ 撤销优化</button>
@@ -488,7 +571,7 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
   </section>
 
   <section class="wide">
-    <h2>📐 3. 画面设置</h2>
+    <h2>📐 画面与转场</h2>
     <div class="grid3">
       <div><label>画布比例</label>
         <select id="ratio" onchange="applyRatio()">
@@ -528,8 +611,8 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
   </section>
 
   <section class="wide">
-    <h2>🔤 4. 文字标题</h2>
-    <p class="desc">大标题文字，和下面的字幕是两回事：标题适合片名、栏目名，字幕是逐句台词。</p>
+    <h2>🔤 标题</h2>
+    
     <label>标题文字（留空则不显示）</label>
     <input type="text" id="title-text" maxlength="60" placeholder="例如：我的旅行日记" oninput="drawFrame()">
     <div class="grid3">
@@ -549,15 +632,15 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
   </section>
 
   <section class="wide">
-    <h2>💬 5. 字幕</h2>
-    <p class="desc">字幕烧录在画面底部。三种加法：粘贴文案自动断句、语音识别、手动/SRT 导入，生成后都能逐条改。</p>
+    <h2>💬 字幕编辑</h2>
+    <p class="desc">文案断句 / 语音识别 / SRT，逐条可改。</p>
     <label>📝 文案生成字幕：把整段文案粘贴进来</label>
     <textarea id="script-text" rows="5" placeholder="例如：今天带大家去看海。早上六点出发，路上风景特别好！到了海边，整个人都放松了。"></textarea>
     <div class="grid2">
       <button type="button" class="ai-btn" onclick="scriptToSubtitles()">📝 文案生成字幕</button>
       <button type="button" id="speech-btn" onclick="toggleSpeech()">🎙️ AI自动字幕（语音识别）</button>
     </div>
-    <p class="note">文案断句：按标点智能分句、按字数比例自动分配到视频时长。语音识别：需要 Chrome / Edge 浏览器并允许麦克风，播放预览时把声音外放靠近麦克风，识别结果会生成字幕条；准确率有限，请逐条检查修正。识别由浏览器服务完成，不是离线精准识别。</p>
+    <p class="note">语音识别需 Chrome/Edge + 麦克风，声音外放靠近麦克风；准确率有限，请修正。</p>
     <div class="grid3">
       <div><label>字幕字号 <span id="sub-size-val">40</span></label>
         <input type="range" id="sub-size" min="24" max="72" value="40" oninput="document.getElementById('sub-size-val').textContent=this.value;drawFrame()"></div>
@@ -576,7 +659,7 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
   </section>
 
   <section class="wide">
-    <h2>🎵 6. 声音</h2>
+    <h2>🎵 音乐与声音</h2>
     <label>🎵 方式一：工具箱内置音乐，一键添加（免版权 · 实时合成 · 无需下载）</label>
     <div class="chips" id="synth-chips">
       <button type="button" class="chip" data-synth="piano" onclick="setSynthBgm('piano',this)">🎹 温柔钢琴</button>
@@ -587,7 +670,7 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
       <button type="button" class="chip" data-synth="wedding" onclick="setSynthBgm('wedding',this)">💍 婚礼浪漫</button>
       <button type="button" class="chip" data-synth="" onclick="setSynthBgm('',this)">🔇 不要音乐</button>
     </div>
-    <p class="note">内置音乐由浏览器实时合成，零版权风险、自动循环，预览和导出都会带上。点选后播放预览即可试听。</p>
+    <p class="note">实时合成，免版权，自动循环。</p>
     <label>📂 方式二：自己上传音乐文件（MP3 / M4A / WAV）</label>
     <input type="file" id="bgm-input" accept="audio/*" onchange="setBgm(this.files[0])">
     <p class="note" id="bgm-note">还没选背景音乐。</p>
@@ -602,15 +685,15 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3.5px var(--result-bg
   </section>
 
   <section class="wide">
-    <h2>📤 7. 导出</h2>
-    <p class="desc">导出是<b>实时录制</b>：视频多长就要录多久，导出时请保持本页在前台、不要切后台或锁屏。浏览器支持 MP4 时优先导出 MP4，否则导出 WebM（可发大多数平台，部分剪辑软件需转码）。</p>
+    <h2>📤 导出</h2>
+    <p class="desc">实时录制导出：保持本页前台。支持时导出 MP4，否则 WebM。</p>
     <button type="button" id="export-btn" onclick="exportVideo()">🎬 开始导出视频</button>
     <div class="progress-wrap" id="progress-wrap">
       <div class="progress-bar"><div id="export-progress"></div></div>
       <p class="note" id="export-note"></p>
     </div>
     <div class="status" id="export-status"></div>
-    <p class="note">兼容说明：MOV 能否导入取决于浏览器解码（iPhone 的 HEVC 视频在部分安卓/Windows 浏览器可能播不了，建议先转 MP4）；长视频/大文件导出更吃内存，失败时可缩短时长或降低片段数量重试。</p>
+    <p class="note">HEVC/MOV 播不了时先转 MP4；长视频更吃内存。</p>
   </section>
 
   <div class="ad-slot wide" id="ad-slot">广告位预留 · 接入广告联盟后在此展示</div>
@@ -748,6 +831,7 @@ function renderClips(){
   scope.innerHTML='<option value="all">全程显示</option>'+clips.map(function(c,i){
     return '<option value="'+c.id+'">只在片段 '+(i+1)+' 显示</option>';}).join('');
   scope.value=[].some.call(scope.options,function(o){return o.value===cur;})?cur:'all';
+  renderTimeline();
   $('stage-empty').style.display=clips.length?'none':'block';
   $('preview-canvas').style.display=clips.length?'inline-block':'none';
 }
@@ -1266,14 +1350,34 @@ function analyzeGrade(){
   if(g.contrast===1)g.contrast=1.05;
   return g;
 }
-function aiAutoEdit(){
+async function aiAutoEdit(){
   if(!clips.length){setStatus('ai-auto-status','先点「① 上传多段视频」导入素材，再开始 AI 剪辑。','err');return;}
   if(clips.some(function(c){return !c.ready&&!c.error;})){setStatus('ai-auto-status','视频还在读取中，稍等一两秒再点。','err');return;}
   var reqText=$('ai-req').value.trim(),script=$('ai-script').value.trim();
   var r=parseRequirements(reqText);
-  var plan=r.style?STYLE_PLANS[r.style]:null;
   var report=[];
+  if(reqText&&cloudAiOn()){
+    setStatus('ai-auto-status','☁️ 云端AI正在理解你的剪辑要求，首次可能需等约1分钟唤醒…','');
+    var cloudParsed=await cloudParseRequirement(reqText);
+    if(cloudParsed){
+      mergeCloudParse(r,cloudParsed);
+      report.push('☁️ 云端AI（DeepSeek）已理解剪辑要求，并与本地规则合并');
+    }else{
+      report.push('☁️ 云端AI暂时没响应（可能在唤醒），已用本地规则解析，不影响剪辑');
+    }
+  }
+  var plan=r.style?STYLE_PLANS[r.style]:null;
   var pace=r.pace||(plan?plan.pace:null);
+  if($('auto-waste').checked){
+    setStatus('ai-auto-status','🔍 AI 正在识别废片段（静音/黑屏/静止/过曝）…','');
+    try{
+      await analyzeAllWaste();
+      var removedWaste=applyWasteRemoval();
+      if(removedWaste.length)report.push('🧹 自动去废片段：'+removedWaste.join('；')+'（时间轴红斜纹处可一键恢复）');
+      else report.push('🧹 废片段检测：未发现明显静音/黑屏/静止/过曝段');
+      renderClips();
+    }catch(e){report.push('🧹 废片段检测未完成，已跳过（不影响剪辑）');}
+  }
   // ratio
   if(r.ratio){$('ratio').value=r.ratio;report.push('📐 比例：'+(r.ratio==='9:16'?'9:16 竖屏':r.ratio==='16:9'?'16:9 横屏':'1:1 方形')+(r.platform?'（按'+r.platform+'）':''));}
   else{var f=clips.filter(function(c){return c.ready&&c.w;})[0];
@@ -1284,19 +1388,20 @@ function aiAutoEdit(){
   var speed=pace==='fast'?1.5:pace==='slow'?1:1;
   usable.forEach(function(c){c.speed=speed;});
   if(r.targetSec&&usable.length){
-    var rawTotal=usable.reduce(function(a,c){return a+c.duration;},0);
+    var rawTotal=usable.reduce(function(a,c){return a+(c.end-c.start);},0);
     var need=r.targetSec*speed; // source seconds needed
     if(need<rawTotal){
       usable.forEach(function(c){
-        var keep=Math.max(0.8,need*c.duration/rawTotal);
-        keep=Math.min(keep,c.duration);
-        var start=(c.duration-keep)/2; // keep middle highlight, skip shaky head/tail
+        var curLen=c.end-c.start;
+        var keep=Math.max(0.8,need*curLen/rawTotal);
+        keep=Math.min(keep,curLen);
+        var start=c.start+(curLen-keep)/2; // keep middle highlight within current range (respect waste removal)
         c.start=Math.round(start*10)/10;c.end=Math.round((start+keep)*10)/10;
       });
       report.push('✂️ 智能裁剪：目标约 '+r.targetSec+' 秒，按比例保留每段中段精华（避开开头结尾抖动段）：'+usable.map(function(c,i){return '片段'+(i+1)+' 取 '+fmt(c.start)+'–'+fmt(c.end)+'s';}).join('；'));
     }else report.push('✂️ 素材总长约 '+fmt(rawTotal/speed)+' 秒，不超过目标 '+r.targetSec+' 秒，保留全部画面');
   }else{
-    usable.forEach(function(c){if(c.duration>6){c.start=Math.round(c.duration*0.05*10)/10;c.end=Math.round(c.duration*0.95*10)/10;}});
+    usable.forEach(function(c){var len=c.end-c.start;if(len>6&&!c.wasteGroup){c.start=Math.round((c.start+len*0.05)*10)/10;c.end=Math.round((c.end-len*0.05)*10)/10;}});
     report.push('✂️ 智能裁剪：每段去掉首尾各 5%（常见抖动/废镜头），保留中段');
   }
   if(pace==='fast')report.push('⚡ 节奏：快剪，片段 1.5 倍速 + 滑动/闪白快切转场');
@@ -1461,6 +1566,375 @@ function downloadBlob(blob,name){
   document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
 }
+
+/* ---------- v4 一屏工作台：布局重组 + 标签页 ---------- */
+function focusReq(){$('ai-req').scrollIntoView({behavior:'smooth',block:'center'});$('ai-req').focus();}
+function focusScript(){$('ai-script').scrollIntoView({behavior:'smooth',block:'center'});$('ai-script').focus();}
+(function buildStudio(){
+  var main=document.querySelector('main');if(!main)return;
+  var sections=Array.prototype.slice.call(main.querySelectorAll(':scope > section'));
+  if(sections.length<8)return;
+  var ai=sections[0],preview=sections[1],rest=sections.slice(2);
+  var studio=document.createElement('div');studio.className='studio';studio.id='studio';
+  var left=document.createElement('div');left.className='studio-left';
+  var right=document.createElement('div');right.className='studio-right';
+  main.insertBefore(studio,ai);
+  left.appendChild(preview);right.appendChild(ai);
+  var tabs=document.createElement('div');tabs.className='studio-tabs';tabs.id='studio-tabs';
+  var labels=['🎞️ 片段','✨ 优化','📐 画面','🔤 标题','💬 字幕','🎵 音乐','📤 导出'];
+  rest.forEach(function(sec,i){
+    var b=document.createElement('button');b.type='button';b.className='studio-tab'+(i===0?' on':'');
+    b.textContent=labels[i]||('功能'+(i+1));
+    b.onclick=function(){
+      tabs.querySelectorAll('.studio-tab').forEach(function(x){x.classList.toggle('on',x===b);});
+      rest.forEach(function(s2,j){s2.classList.toggle('show',j===i);});
+    };
+    tabs.appendChild(b);
+    sec.classList.add('tab-panel');if(i===0)sec.classList.add('show');
+  });
+  right.appendChild(tabs);
+  rest.forEach(function(sec){right.appendChild(sec);});
+  studio.appendChild(left);studio.appendChild(right);
+})();
+
+/* ---------- 时间轴条 ---------- */
+var wasteGhosts=[]; /* {groupId,afterClipId,start,end,reasons,orig} */
+function renderTimeline(){
+  var strip=$('timeline-strip');if(!strip)return;
+  var total=totalDuration();
+  $('tl-total').textContent=clips.length?('共 '+clips.length+' 段 · 成片约 '+fmt(total)+' 秒'):'';
+  if(!clips.length){strip.innerHTML='<div class="tl-empty">导入视频后，这里横排显示全部片段</div>';return;}
+  strip.innerHTML='';
+  clips.forEach(function(c,i){
+    var w=Math.max(64,Math.min(220,clipEff(c)*14));
+    var el=document.createElement('div');el.className='tl-clip';el.style.width=w+'px';
+    el.title='片段'+(i+1)+' '+c.name+'（点击预览）';
+    var html=c.thumb?'<img src="'+c.thumb+'" alt="">':'';
+    if(c.waste&&c.waste.length&&c.duration){
+      c.waste.forEach(function(seg){
+        var l=Math.max(0,seg.start/c.duration*100),wd=Math.max(2,(seg.end-seg.start)/c.duration*100);
+        html+='<span class="tl-waste-mark" style="left:'+l+'%;width:'+wd+'%"></span>';
+      });
+    }
+    html+='<span class="tl-label">'+(i+1)+' · '+fmt(clipEff(c))+'s'+(c.waste&&c.waste.length?' · ⚠️废段'+c.waste.length:'')+'</span>';
+    el.innerHTML=html;
+    el.onclick=function(){previewClip(i);};
+    strip.appendChild(el);
+    wasteGhosts.filter(function(g){return g.afterClipId===c.id;}).forEach(function(g){
+      var gw=Math.max(52,Math.min(150,(g.end-g.start)*14));
+      var ge=document.createElement('div');ge.className='tl-ghost';ge.style.width=gw+'px';
+      ge.innerHTML='<span>🗑 已去废段 '+fmt(g.end-g.start)+'s<br>'+escapeHtml(g.reasons.join('/'))+'</span>'+
+        '<button type="button" onclick="restoreWaste(\''+g.groupId+'\')">↩ 恢复</button>';
+      strip.appendChild(ge);
+    });
+  });
+}
+
+/* ---------- AI 生成文案（云端 DeepSeek 优先，本地模板兜底） ---------- */
+var CLOUD_AI={enabled:true,endpoint:'https://deepseek-proxy-kxmc.onrender.com/api/copy'};
+function cloudAiOn(){
+  var sw=$('cloud-ai-switch');
+  return !!(CLOUD_AI.enabled&&CLOUD_AI.endpoint&&(!sw||sw.checked));
+}
+function cloudFetch(path,body){
+  var url=CLOUD_AI.endpoint.replace(/\/api\/copy$/,'')+path;
+  var ctrl=('AbortController' in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},75000):0; /* 免费档冷启动约50秒，给足75秒 */
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){if(timer)clearTimeout(timer);return r.ok?r.json():null;})
+    .catch(function(){if(timer)clearTimeout(timer);return null;});
+}
+function trimIncompleteTail(text){
+  var t=(text||'').trim();
+  if(!t||/[。！？…]$/.test(t))return t;
+  var idx=Math.max(t.lastIndexOf('。'),t.lastIndexOf('！'),t.lastIndexOf('？'),t.lastIndexOf('…'));
+  return idx>=Math.floor(t.length*0.5)?t.slice(0,idx+1):t;
+}
+function cloudGenerateCopy(req,style,seconds){
+  if(!cloudAiOn())return Promise.resolve(null);
+  return cloudFetch('/api/copy',{requirement:req,style:style,durationSec:Math.round(seconds)})
+    .then(function(d){return d&&d.text?trimIncompleteTail(d.text):null;});
+}
+function cloudParseRequirement(req){
+  if(!cloudAiOn()||!req)return Promise.resolve(null);
+  return cloudFetch('/api/parse',{requirement:req})
+    .then(function(d){return d&&typeof d==='object'?d:null;});
+}
+/* 云端解析结果合并进本地规则结果：云端有值优先，本地兜底 */
+function mergeCloudParse(r,c){
+  if(c.durationSec>0)r.targetSec=c.durationSec;
+  if(c.ratio&&c.ratio!=='原比例')r.ratio=c.ratio;
+  if(c.pace==='fast'||c.pace==='slow')r.pace=c.pace;
+  var toneMap={warm:'warm',cool:'cold',vivid:'vivid',cinematic:'cinema',bw:'bw',fresh:'fresh',natural:'enhance'};
+  if(c.tone&&toneMap[c.tone])r.tone=toneMap[c.tone];
+  if(c.style&&c.style!=='general'&&STYLE_PLANS[c.style])r.style=c.style;
+  if(c.title)r.title=String(c.title).slice(0,30);
+  if(c.subtitle)r.wantSubs=true;
+  return r;
+}
+var COPY_TEMPLATES={
+ wedding:{open:['这一天，终于等到了。','有些瞬间，值得用一生去记住。','从今天起，故事有了新的名字。'],
+   mid:['你笑着走过来的样子，我想记一辈子。','亲朋好友都在，祝福满满当当。','牵起的手，就再也不想松开。','眼泪和笑声，都是幸福的样子。','这一刻的美好，胜过千言万语。'],
+   close:['往后余生，请多指教。','愿我们，岁岁年年，始终如初。']},
+ travel:{open:['出发吧，去看看外面的世界。','这一趟，风景比想象中更美。','把日子过成想要的样子，先从旅行开始。'],
+   mid:['路上的风，都是自由的味道。','随手一拍，都是壁纸级别的画面。','走走停停，处处都是惊喜。','山川湖海，治愈了所有疲惫。','这一刻，只想把时间留住。'],
+   close:['旅行结束，故事未完待续。','下一次出发，我们不见不散。']},
+ food:{open:['这家店，我愿称之为宝藏。','排队也要吃，到底有多好吃？','今天带你们吃点好的。'],
+   mid:['刚端上来，香味就藏不住了。','这一口下去，整个人都满足了。','食材新鲜，火候刚刚好。','性价比拉满，闭眼点不踩雷。','好吃到想把菜单刷一遍。'],
+   close:['地址放评论区了，冲就完事。','吃货的快乐，就是这么简单。']},
+ product:{open:['这个东西，真的解决了我的大问题。','用了之后，再也回不去了。','别划走，这个好物值得你看完。'],
+   mid:['做工扎实，细节拉满。','操作简单，新手也能秒上手。','效果肉眼可见，谁用谁知道。','同价位里，它真的没有对手。','日常用它，幸福感直接翻倍。'],
+   close:['链接在评论区，手慢无。','早买早享受，冲吧。']},
+ promo:{open:['我们相信，专业创造价值。','每一次交付，都是全力以赴。','选择我们，就是选择放心。'],
+   mid:['团队深耕行业多年，经验丰富。','从细节出发，把品质做到极致。','客户的认可，是我们最大的动力。','不断创新，只为更好的体验。','用实力说话，用口碑证明。'],
+   close:['期待与您携手，共创未来。','现在联系我们，开启合作。']},
+ sport:{open:['汗水不会骗人，坚持就有答案。','今天也要燃起来！','突破自己，就在这一刻。'],
+   mid:['每一次发力，都是对自己的挑战。','速度拉满，状态拉满。','累，但快乐着。','这就是热爱的力量。','纪录，就是用来打破的。'],
+   close:['明天，继续冲！','你也可以，成为更好的自己。']},
+ vlog:{open:['记录一下今天的日常。','平凡的日子，也值得被记住。','今天又是元气满满的一天。'],
+   mid:['生活的小确幸，藏在细节里。','慢慢来，比较快。','和喜欢的人，做喜欢的事。','这一刻的松弛感，太舒服了。','日子平淡，但我很喜欢。'],
+   close:['今天就到这里，明天见。','愿你也有美好的一天。']},
+ general:{open:['这一刻，值得被记录下来。','把美好，分享给你们。','故事，从这里开始。'],
+   mid:['画面里的每一秒，都是回忆。','简单，却足够动人。','这就是生活最真实的样子。','看着看着，心就静下来了。','美好，往往就在身边。'],
+   close:['感谢观看，我们下次见。','愿美好，常伴左右。']}};
+var copySeed=0;
+function pickCopy(arr,seed){return arr[Math.abs(seed)%arr.length];}
+function buildLocalCopy(style,seconds,seed){
+  var tpl=COPY_TEMPLATES[style]||COPY_TEMPLATES.general;
+  var target=Math.max(24,Math.min(600,Math.round(seconds*3.2))); /* 字幕约每秒3字 */
+  var parts=[pickCopy(tpl.open,seed)],len=parts[0].length,i=0;
+  var pool=tpl.mid.concat(COPY_TEMPLATES.general.mid);
+  while(len<target-14&&i<80){
+    var m=pickCopy(pool,seed+i*3+1);i++;
+    if(parts.indexOf(m)>=0)continue;
+    parts.push(m);len+=m.length;
+    if(parts.length>=pool.length+1)break;
+  }
+  parts.push(pickCopy(tpl.close,seed+7));
+  return parts.join('');
+}
+function generateCopy(){
+  var req=$('ai-req').value.trim();
+  var r=parseRequirements(req);
+  var seconds=r.targetSec||totalDuration()||30;
+  var style=r.style||'general';
+  copySeed++;
+  var seed=copySeed*31+req.length;
+  var useCloud=cloudAiOn();
+  if(useCloud)setStatus('ai-auto-status','☁️ 云端AI生成中，首次可能需等约1分钟唤醒…','');
+  cloudGenerateCopy(req,style,seconds).then(function(cloudText){
+    var text=cloudText||buildLocalCopy(style,seconds,seed);
+    $('ai-script').value=text;$('script-text').value=text;
+    var how=cloudText?'☁️ 云端AI（DeepSeek）生成':(useCloud?'云端AI暂时没响应，已自动用本地生成':'本地智能生成（云端AI已关闭）');
+    setStatus('ai-auto-status','✨ 文案已生成（'+how+'，按约 '+fmt(seconds)+' 秒配字幕，共 '+text.length+' 字）。可直接编辑，再点「AI 开始剪辑」或「一键上字幕」；不满意再点一次换一版。','ok');
+  });
+}
+function applyAiScript(){
+  var text=$('ai-script').value.trim();
+  if(!text){setStatus('ai-auto-status','先填文案，或点「✨ AI生成文案」。','err');return;}
+  $('script-text').value=text;
+  if(!clips.length){setStatus('ai-auto-status','文案已就绪，导入视频后点 AI 开始剪辑即可上字幕。','');return;}
+  scriptToSubtitles();
+  setStatus('ai-auto-status','💬 字幕已上轴，共 '+subs.length+' 条，播放预览看看。','ok');
+}
+
+/*WASTE-PURE-START*/
+/* 废片段判定纯逻辑：samples=[{t,lum,diff,rms}]，dt=采样间隔秒，hasAudio=是否有可测音轨 */
+function classifyWaste(samples,dt,hasAudio){
+  if(!samples||!samples.length)return[];
+  var maxRms=0;samples.forEach(function(s){if(s.rms>maxRms)maxRms=s.rms;});
+  var silenceUsable=hasAudio&&maxRms>0.05; /* 全程无声多半是无声素材，不误杀 */
+  var flags=samples.map(function(s){
+    var reasons=[];
+    if(s.lum<0.03)reasons.push('黑屏');
+    else if(s.lum>0.97)reasons.push('过曝');
+    else if(s.diff!=null&&s.diff<0.002)reasons.push('静止');
+    if(silenceUsable&&s.rms<0.01)reasons.push('静音');
+    return reasons;
+  });
+  var minDur={'黑屏':0.8,'过曝':1.2,'静止':2.5,'静音':1.5};
+  var segs=[];
+  ['黑屏','过曝','静止','静音'].forEach(function(reason){
+    var runStart=-1;
+    for(var i=0;i<=samples.length;i++){
+      var hit=i<samples.length&&flags[i].indexOf(reason)>=0;
+      if(hit&&runStart<0)runStart=i;
+      if(!hit&&runStart>=0){
+        var dur=(i-runStart)*dt;
+        if(dur>=minDur[reason])segs.push({start:samples[runStart].t,end:samples[runStart].t+dur,reasons:[reason]});
+        runStart=-1;
+      }
+    }
+  });
+  segs.sort(function(a,b){return a.start-b.start;});
+  var merged=[];
+  segs.forEach(function(seg){
+    var last=merged[merged.length-1];
+    if(last&&seg.start<=last.end+dt){
+      last.end=Math.max(last.end,seg.end);
+      seg.reasons.forEach(function(r){if(last.reasons.indexOf(r)<0)last.reasons.push(r);});
+    }else merged.push({start:seg.start,end:seg.end,reasons:seg.reasons.slice()});
+  });
+  return merged;
+}
+function keepRanges(duration,waste){
+  var ranges=[],cur=0;
+  (waste||[]).slice().sort(function(a,b){return a.start-b.start;}).forEach(function(w){
+    var s=Math.max(0,w.start),e=Math.min(duration,w.end);
+    if(s>cur)ranges.push({start:cur,end:s});
+    cur=Math.max(cur,e);
+  });
+  if(cur<duration)ranges.push({start:cur,end:duration});
+  return ranges.filter(function(r){return r.end-r.start>=0.6;});
+}
+/*WASTE-PURE-END*/
+
+function sampleClipFrames(c,onProgress){
+  return new Promise(function(resolve){
+    var v=document.createElement('video');
+    v.src=c.url;v.muted=true;v.playsInline=true;v.preload='auto';
+    var cv=document.createElement('canvas');cv.width=48;cv.height=27;
+    var ctx=cv.getContext('2d',{willReadFrequently:true});
+    var dt=0.5,times=[],samples=[],prev=null,idx=0;
+    for(var t=0;t<c.duration&&times.length<160;t+=dt)times.push(Math.round(t*10)/10);
+    if(!times.length){resolve({samples:[],dt:dt});return;}
+    function step(){
+      if(idx>=times.length){try{v.removeAttribute('src');v.load();}catch(e){}resolve({samples:samples,dt:dt});return;}
+      var target=Math.min(times[idx],Math.max(0,c.duration-0.05));
+      var done=false;
+      function grab(){
+        if(done)return;done=true;
+        try{
+          ctx.drawImage(v,0,0,48,27);
+          var d=ctx.getImageData(0,0,48,27).data,lum=0,gray=[];
+          for(var i=0;i<d.length;i+=4){
+            var g=(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/255;
+            lum+=g;gray.push(g);
+          }
+          lum/=gray.length;
+          var diff=null;
+          if(prev&&prev.length===gray.length){
+            var sum=0;for(var j=0;j<gray.length;j++)sum+=Math.abs(gray[j]-prev[j]);
+            diff=sum/gray.length;
+          }
+          prev=gray;
+          samples.push({t:times[idx],lum:lum,diff:diff,rms:0});
+        }catch(e){samples.push({t:times[idx],lum:0.5,diff:1,rms:0});}
+        idx++;if(onProgress)onProgress(idx/times.length);
+        setTimeout(step,0); /* 分片让出主线程，不卡死页面 */
+      }
+      v.addEventListener('seeked',grab,{once:true});
+      setTimeout(grab,600); /* seek 卡住时兜底 */
+      try{v.currentTime=target;}catch(e){grab();}
+    }
+    v.addEventListener('loadedmetadata',step,{once:true});
+    setTimeout(function(){if(!samples.length&&idx===0)step();},1500);
+  });
+}
+function sampleClipAudio(c,dt,count){
+  if(!c.file||!c.file.arrayBuffer)return Promise.resolve(null);
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return Promise.resolve(null);
+  return c.file.arrayBuffer().then(function(buf){
+    var ctx=new AC();
+    return ctx.decodeAudioData(buf).then(function(audio){
+      var ch=audio.getChannelData(0),sr=audio.sampleRate,out=[];
+      for(var i=0;i<count;i++){
+        var from=Math.floor(i*dt*sr),to=Math.min(ch.length,Math.floor((i+1)*dt*sr)),sum=0,n=0;
+        for(var j=from;j<to;j+=Math.max(1,Math.floor(sr/2000))){sum+=ch[j]*ch[j];n++;}
+        out.push(n?Math.sqrt(sum/n):0);
+      }
+      ctx.close();
+      return out;
+    }).catch(function(){try{ctx.close();}catch(e){}return null;});
+  }).catch(function(){return null;});
+}
+function analyzeClipWaste(c,onProgress){
+  return sampleClipFrames(c,onProgress).then(function(res){
+    return sampleClipAudio(c,res.dt,res.samples.length).then(function(rmsArr){
+      var hasAudio=!!rmsArr;
+      if(rmsArr)res.samples.forEach(function(s,i){s.rms=rmsArr[i]||0;});
+      c.waste=classifyWaste(res.samples,res.dt,hasAudio);
+      c.wasteHasAudio=hasAudio;
+      return c.waste;
+    });
+  });
+}
+function analyzeAllWaste(){
+  var usable=clips.filter(function(c){return c.ready&&!c.error;});
+  var chain=Promise.resolve(),done=0;
+  usable.forEach(function(c){
+    chain=chain.then(function(){
+      setStatus('waste-status','🔍 正在分析废片段：第 '+(done+1)+' / '+usable.length+' 段（'+escapeHtml(c.name)+'）…','');
+      return analyzeClipWaste(c).then(function(){done++;});
+    });
+  });
+  return chain.then(function(){return usable;});
+}
+function wasteSummary(){
+  var lines=[];
+  clips.forEach(function(c,i){
+    if(c.waste&&c.waste.length)lines.push('片段'+(i+1)+'：'+c.waste.map(function(w){
+      return fmt(w.start)+'–'+fmt(w.end)+'s（'+w.reasons.join('/')+'）';}).join('、'));
+  });
+  return lines;
+}
+function detectWasteOnly(){
+  if(!clips.length){setStatus('waste-status','先导入视频，再检测废片段。','err');return;}
+  analyzeAllWaste().then(function(){
+    renderClips();
+    var lines=wasteSummary();
+    setStatus('waste-status',lines.length?
+      '🔍 检测到废片段（时间轴红斜纹标记）：<br>'+lines.join('<br>')+'<br>点「AI 开始剪辑」会自动去掉，去掉后可在时间轴一键恢复。':
+      '✅ 没检测到明显的静音/黑屏/静止/过曝废片段。',lines.length?'':'ok');
+  });
+}
+function cloneClipRange(c,range,groupId){
+  var v=document.createElement('video');
+  v.src=c.url;v.preload='auto';v.playsInline=true;
+  return{id:'c'+Date.now()+Math.random().toString(36).slice(2,7),file:c.file,url:c.url,video:v,
+    name:c.name,duration:c.duration,w:c.w,h:c.h,start:range.start,end:range.end,speed:c.speed,
+    thumb:c.thumb,source:null,gain:null,ready:true,waste:[],wasteGroup:groupId};
+}
+function applyWasteRemoval(){
+  var removed=[],newClips=[];
+  clips.forEach(function(c){
+    if(!c.ready||c.error||!c.waste||!c.waste.length){newClips.push(c);return;}
+    var ranges=keepRanges(c.duration,c.waste);
+    var keepTotal=ranges.reduce(function(a,r){return a+(r.end-r.start);},0);
+    if(!ranges.length||keepTotal<c.duration*0.35){newClips.push(c);return;} /* 废段占太多就不动，避免剪没了 */
+    var groupId='wg'+Date.now()+Math.random().toString(36).slice(2,6);
+    var orig={name:c.name,file:c.file,url:c.url,duration:c.duration,w:c.w,h:c.h,thumb:c.thumb,
+      start:c.start,end:c.end,speed:c.speed};
+    var subs2=ranges.map(function(r){return cloneClipRange(c,r,groupId);});
+    subs2.forEach(function(sc){newClips.push(sc);});
+    c.waste.forEach(function(w){
+      var prev=null;
+      subs2.forEach(function(sc){if(sc.end<=w.start+0.01)prev=sc;});
+      wasteGhosts.push({groupId:groupId,afterClipId:prev?prev.id:subs2[0].id,
+        start:w.start,end:w.end,reasons:w.reasons,orig:orig});
+      removed.push('「'+c.name+'」'+fmt(w.start)+'–'+fmt(w.end)+'s（'+w.reasons.join('/')+'）');
+    });
+    try{c.video.pause();}catch(e){}
+  });
+  clips=newClips;
+  return removed;
+}
+function restoreWaste(groupId){
+  var ghosts=wasteGhosts.filter(function(g){return g.groupId===groupId;});
+  if(!ghosts.length)return;
+  var orig=ghosts[0].orig,idx=-1;
+  clips.forEach(function(c,i){if(c.wasteGroup===groupId&&idx<0)idx=i;});
+  var restored=cloneClipRange(orig,{start:orig.start,end:orig.end},null);
+  restored.speed=orig.speed;
+  clips=clips.filter(function(c){return c.wasteGroup!==groupId;});
+  clips.splice(idx<0?clips.length:idx,0,restored);
+  wasteGhosts=wasteGhosts.filter(function(g){return g.groupId!==groupId;});
+  afterClipsChange();
+  setStatus('waste-status','↩ 已恢复「'+escapeHtml(orig.name)+'」的废片段，整段保留。','ok');
+}
+
 
 /* ---------- drag & drop ---------- */
 (function(){
